@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbra · criar canal</title>
+<meta name="claude:search" content="Protótipo da Umbra, a ferramenta que molda canais sem rosto do YouTube a partir de canais de referência. Um eclipse 3D vivo, uma lua escura e orgânica com os dois olhos vermelhos do logo na frente de um sol vermelho, muda a cada etapa do passo a passo do canal: referências, padrões, conceito, nome, identidade, configuração e primeiros vídeos. Interface escura de estúdio com painel lateral, parecida com um app criativo ou um assistente de criação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07060b;--panel:rgba(17,13,24,.82);--panel2:#16111f;--line:rgba(236,230,243,.10);--ink:#ece6f3;--muted:#9a90aa;--red:#ff2a3d;--red-soft:rgba(255,42,61,.13);--curva:cubic-bezier(.22,1,.36,1);
+  --title:'Inter Tight',system-ui,sans-serif;--sans:'Space Grotesk',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.app{position:relative;height:100%;display:grid;grid-template-columns:240px minmax(0,1fr) minmax(0,440px);grid-template-rows:64px minmax(0,1fr) 76px}
+#stage{position:absolute;inset:0;z-index:0}
+#stage canvas{display:block}
+.fallback{position:absolute;inset:0;display:none;place-items:center;padding-bottom:12vh}
+header,nav,aside,footer{position:relative;z-index:1}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 24px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(7,6,11,.9),rgba(7,6,11,.4))}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px var(--title);letter-spacing:-.02em}
+.brand small{font:400 14px var(--sans);color:var(--muted);margin-left:2px}
+.tools{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tools span{font-size:13px;color:var(--muted);padding:5px 11px;border:1px solid var(--line);border-radius:99px}
+nav{grid-row:2/4;padding:22px 14px 22px 20px;display:flex;flex-direction:column;gap:4px}
+nav .lbl{font-size:13px;color:var(--muted);margin:0 0 8px 10px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px;min-height:44px;cursor:pointer;color:var(--muted);transition:background .25s,color .25s}
+.step i{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(236,230,243,.2);display:grid;place-items:center;font:600 13px var(--title);font-style:normal}
+.step:hover{color:var(--ink);background:rgba(236,230,243,.04)}
+.step.done{color:#cfc6db}.step.done i{border-color:rgba(236,230,243,.45)}
+.step.on{color:var(--ink)}
+.step.on i{border-color:var(--red);color:var(--red)}
+.mini{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.mini b{display:block;color:var(--ink);font:600 15px var(--title)}
+.center{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 18px;pointer-events:none}
+.say{max-width:520px}
+.say .k{font-size:14px;color:var(--muted)}
+.say h1{font:600 clamp(30px,3.6vw,46px)/1.05 var(--title);letter-spacing:-.025em;margin:6px 0 0;text-wrap:balance}
+.say p{color:var(--muted);margin-top:10px;max-width:46ch}
+aside{grid-column:3;grid-row:2;margin:18px 20px 0 0;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:22px;overflow-y:auto;scrollbar-width:thin}
+aside h2{font:600 22px/1.1 var(--title);letter-spacing:-.02em;margin:0 0 4px}
+aside .hint{font-size:14px;color:var(--muted);margin:0 0 16px}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.it{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.it b{display:block;font-weight:500}
+.it span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.it em{font-style:normal;color:#ffb3ba;font-size:13px}
+.it.pick{border-color:rgba(255,42,61,.55)}
+.row2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.auto{color:#ece6f3;border-color:rgba(236,230,243,.35)}
+.tag.you{border-style:dashed}
+.idn{display:grid;gap:12px}
+.banner{height:96px;border-radius:14px;background:linear-gradient(120deg,#0e1b29,#1d3446 60%,#0e1b29);display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid var(--line);overflow:hidden}
+.banner b{font:700 26px var(--title);letter-spacing:-.02em;color:#eef3f7}
+.banner small{display:block;font-size:12.5px;color:#b8c7d3;letter-spacing:.02em}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw div{font-size:13px;color:var(--muted)}
+.sw i{display:block;height:38px;border-radius:9px;border:1px solid var(--line);margin-bottom:4px}
+.thumb{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(circle at 70% 55%,#2b4458,#0b1520 70%);position:relative;overflow:hidden;border:1px solid var(--line)}
+.thumb b{position:absolute;left:6%;top:12%;font:800 clamp(20px,2.4vw,30px)/.95 var(--title);color:#fff;text-transform:uppercase;max-width:60%}
+.thumb b span{color:#f2c14e}
+.thumb svg{position:absolute;right:6%;bottom:0;height:86%}
+.ex{font-size:13px;color:var(--muted);margin-top:14px}
+footer{grid-column:2/4;grid-row:3;display:flex;align-items:center;gap:12px;padding:0 20px 0 28px}
+.ask{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;backdrop-filter:blur(14px)}
+.ask input{flex:1;background:transparent;border:0;color:var(--ink);font:16px var(--sans);min-height:40px;outline:none}
+.ask input::placeholder{color:var(--muted)}
+.btn{border:1px solid var(--line);background:transparent;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:rgba(236,230,243,.35)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.go:hover{filter:brightness(1.08)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:500;z-index:5;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+body.is-intro .toast{bottom:auto;top:82px}
+nav,aside,footer,.center{transition:opacity .6s ease}
+.intro{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 20px 6vh;text-align:center;pointer-events:none;transition:opacity .6s ease,visibility 0s linear .6s}
+.intro>*{pointer-events:auto}
+.intro .k{font-size:14px;color:var(--muted)}
+.intro h1{font:600 clamp(34px,5vw,60px)/1.02 var(--title);letter-spacing:-.03em;margin:8px 0 0;text-wrap:balance}
+.intro p{color:var(--muted);max-width:54ch;margin:12px auto 22px}
+.niches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:860px;width:100%}
+.niche{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;cursor:pointer;min-height:44px;transition:border-color .25s,transform .25s}
+.niche:hover{border-color:rgba(255,42,61,.55);transform:translateY(-2px)}
+.niche b{display:block;font:600 17px var(--title)}
+.niche span{display:block;font-size:13.5px;color:var(--muted);margin-top:4px}
+.niche em{font-style:normal;font-size:12.5px;color:#ffb3ba}
+.niche em.cool{color:var(--muted)}
+.niche.info{cursor:default}.niche.info:hover{border-color:var(--line);transform:none}
+.tag.med{color:#ece6f3;border-color:rgba(236,230,243,.35)}
+.tag.pal{border-style:dashed}
+.intro .own{display:flex;gap:8px;max-width:860px;width:100%;margin-top:10px}
+.intro .own input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:15px var(--sans);padding:0 14px;min-height:44px}
+.intro .own input::placeholder{color:var(--muted)}
+.intro small{display:block;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.modo{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:99px;margin:0 0 14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.modo button{border:0;background:transparent;color:var(--muted);font:500 14px var(--sans);padding:8px 16px;border-radius:99px;min-height:38px;cursor:pointer;transition:color .3s cubic-bezier(.22,1,.36,1),background .35s cubic-bezier(.22,1,.36,1)}
+.modo button:hover{color:var(--ink)}
+.modo button[aria-pressed="true"]{background:rgba(236,230,243,.09);color:var(--ink)}
+.modo button:focus-visible{outline:1px solid var(--red);outline-offset:2px}
+.rota{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.rota b{font-weight:500;color:var(--ink);padding:3px 10px;border:1px solid var(--line);border-radius:99px}
+.rota b.u{border-color:rgba(255,42,61,.5)}
+.rota i{display:block;width:16px;height:1px;background:rgba(236,230,243,.28)}
+.rota span{margin-left:6px}
+.fallback{transition:padding .6s ease}
+body.is-intro .fallback{padding-bottom:46vh}
+body.is-intro nav,body.is-intro aside,body.is-intro footer,body.is-intro .center{opacity:0;pointer-events:none}
+body:not(.is-intro) .intro{opacity:0;visibility:hidden}
+body.is-intro .intro{transition:opacity .6s ease .15s,visibility 0s}
+.center{background:linear-gradient(0deg,rgba(7,6,11,.88) 0,rgba(7,6,11,.55) 28%,transparent 55%)}
+/* palavras que entram pela máscara, como nos títulos da landing */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .03em .16em;margin:-.08em -.03em -.16em}
+.w>span{display:inline-block;will-change:transform}
+/* indicador que desliza entre as etapas e barra de progresso */
+nav{position:relative}
+.ind{position:absolute;left:0;top:0;width:0;height:0;border-radius:12px;background:rgba(236,230,243,.06);border:1px solid rgba(236,230,243,.09);pointer-events:none;opacity:0;transition:transform .6s var(--curva),width .6s var(--curva),height .6s var(--curva),opacity .3s}
+.step{position:relative;z-index:1}
+.prog{height:2px;margin:0 10px 14px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--curva)}
+.step i svg{width:14px;height:14px}
+.step i path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.step.just i path{animation:draw .6s var(--curva) .2s both}
+@keyframes draw{from{stroke-dashoffset:1}}
+/* mini eclipse da etapa ativa: anel desenha, sol nasce, lua desliza, olhos abrem e olham; depois piscam */
+.step.on i{border-color:transparent}
+.step i .ecl{width:28px;height:28px;display:block;overflow:visible}
+.ecl .e-anel{fill:none;stroke:var(--red);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;animation:e-anel 1.2s var(--curva) both}
+.ecl .e-sol{fill:var(--red);transform-box:fill-box;transform-origin:center;animation:e-sol .5s var(--curva) .2s both}
+.ecl .e-lua{fill:#0e0c13;animation:e-lua .6s cubic-bezier(.65,0,.35,1) .38s both}
+.ecl .e-olhos{fill:var(--red)}
+.ecl .e-olhos circle{transform-box:fill-box;transform-origin:center;animation:e-abre .3s var(--curva) .9s both,e-pisca 5s ease-in-out 2.4s infinite}
+.ecl .e-olhar{animation:e-olha .7s var(--curva) 1.15s both}
+.ecl .e-olhos.scan{animation:e-varre 3.4s ease-in-out 1.2s infinite}
+.ecl .e-olhos.pensa circle{animation:e-abre .3s var(--curva) .9s both,e-pensa 2.6s ease-in-out 1.4s infinite}
+@keyframes e-anel{0%{stroke-dashoffset:1;opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.28}}
+@keyframes e-sol{from{transform:scale(0)}}
+@keyframes e-lua{from{transform:translateX(11px);opacity:0}}
+@keyframes e-abre{from{transform:scaleY(0)}}
+@keyframes e-pisca{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
+@keyframes e-pensa{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.3)}}
+@keyframes e-olha{from{transform:none}to{transform:translate(var(--lx),var(--ly))}}
+@keyframes e-varre{0%,100%{transform:translateX(-1.4px)}50%{transform:translateX(1.4px)}}
+/* abas que abrem e fecham */
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-top:10px}
+.fold-b{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:var(--ink);min-height:48px;padding:0 14px;cursor:pointer;font:500 15px var(--sans);text-align:left;border-radius:14px}
+.fold-b:hover{background:rgba(236,230,243,.03)}
+.fold-b span{flex:1}
+.fold-b em{font-style:normal;font-size:13px;color:var(--muted);min-width:22px;text-align:center;border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.fold-b svg{width:16px;height:16px;flex:none;transition:transform .5s var(--curva)}
+.fold-b path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fold.open .fold-b svg{transform:rotate(180deg)}
+.fold-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--curva)}
+.fold.open .fold-c{grid-template-rows:1fr}
+.fold-c>div{overflow:hidden;min-height:0}
+.fold-c .list{padding:0 8px 8px}
+.fold-c .it{background:transparent}
+.fold-in{padding:2px 14px 14px}
+/* etapa sem painel: ele sai de lado */
+aside{transition:opacity .45s ease,transform .6s var(--curva)}
+body.sem-painel aside{opacity:0;transform:translateX(36px);pointer-events:none}
+/* abertura da marca, a mesma da landing, sem brilho e sem faíscas */
+.abre{display:none}
+.abrindo body{overflow:hidden}
+.abrindo .abre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:clamp(18px,3vmin,30px);background:var(--bg);touch-action:none}
+.abre svg{width:min(42vmin,240px);height:auto;overflow:visible}
+.abre .mostrador,.abre .guia,.abre .ponta,.abre .sol{opacity:0}
+.abre .lua{transform:translateX(190px)}
+.abre .olho{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
+.abre .nome{display:flex;align-items:baseline;overflow:hidden;margin:0;padding:.08em .06em .16em;font:700 clamp(40px,7vmin,64px)/1 var(--title);letter-spacing:-.045em;color:var(--ink)}
+.abre .letras{display:inline-flex}
+.abre .letras b{display:inline-block;font-weight:inherit;transform:translateY(110%)}
+.abre .nome i{display:inline-block;font-style:normal;color:var(--red);opacity:0}
+.abre .sub2{margin:-12px 0 0;font-size:15px;color:var(--muted);opacity:0}
+.pula{position:absolute;right:max(3vw,16px);bottom:max(3vw,16px);min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
+.pula:hover{color:var(--ink);border-color:rgba(236,230,243,.3)}
+.phase{font:600 13px var(--title);color:var(--red);letter-spacing:.02em;margin:18px 0 8px}
+.phase:first-of-type{margin-top:4px}
+.pop-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+/* Umbra Core: conectar o Claude de quem usa e etapas reais */
+.liga{display:inline-flex;align-items:center;gap:8px;margin-left:12px;border:1px solid var(--line);background:transparent;border-radius:99px;min-height:36px;padding:0 14px;font:500 13.5px var(--sans);color:var(--muted);cursor:pointer}
+.liga:hover{color:var(--ink);border-color:rgba(236,230,243,.3)}
+.liga i{width:7px;height:7px;border-radius:50%;background:rgba(236,230,243,.3)}
+.liga.on{color:var(--ink)}.liga.on i{background:var(--red)}
+.tools+.liga{margin-left:12px}
+.con{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(7,6,11,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.con.show{opacity:1;visibility:visible;transition:opacity .35s ease}
+.con-box{width:min(520px,100%);max-height:calc(100vh - 40px);overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:24px;transform:translateY(14px);transition:transform .5s var(--curva)}
+.con.show .con-box{transform:none}
+.con-box h2{font:600 24px/1.1 var(--title);letter-spacing:-.02em;margin:0 0 6px}
+.con-box ol{margin:14px 0;padding-left:20px;color:var(--muted);font-size:14.5px;display:grid;gap:6px}
+.con-box ol b{color:var(--ink);font-weight:500}
+.con-box label{display:block;font-size:13.5px;color:var(--muted);margin:14px 0 6px}
+.con-box input[type=text],.con-box input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:15px var(--sans);padding:0 14px;min-height:44px}
+.con-box .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
+.con-box .chk input{width:18px;height:18px;accent-color:var(--red)}
+.con-box .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.con-box .seg button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--muted);font-size:13px}
+.con-box .seg button b{display:block;color:var(--ink);font:500 14.5px var(--sans)}
+.con-box .seg button[aria-pressed=true]{border-color:rgba(255,42,61,.55)}
+.con-box .nota{font-size:13px;color:var(--muted);margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(236,230,243,.04)}
+.con-box .msg{min-height:20px;font-size:13.5px;margin-top:10px;color:#ffb3ba}
+.con-box .msg.ok{color:#cfe9d6}
+.con-box .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.con-box .acts .go{flex:1}
+.pensa{display:grid;justify-items:center;text-align:center;gap:10px;padding:34px 10px}
+.pensa .ecl{width:56px;height:56px}
+.pensa b{font:600 17px var(--title)}
+.pensa span{font-size:13.5px;color:var(--muted);max-width:30ch}
+.it.btnit{width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.it.btnit:hover{border-color:rgba(236,230,243,.3)}
+.sims{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sims button{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--muted);font-size:13px;display:grid;gap:8px;justify-items:center}
+.sims button.pick{border-color:rgba(255,42,61,.55);color:var(--ink)}
+.sims img{width:100%;aspect-ratio:1;border-radius:50%;display:block}
+.banner2{aspect-ratio:2560/1440;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4%;padding:0 18%}
+.banner2 img{height:44%;border-radius:50%}
+.banner2 b{display:block;font-size:clamp(18px,2vw,26px);line-height:1.05}
+.banner2 small{display:block;font-size:11.5px;letter-spacing:.12em;margin-top:4px;opacity:.75}
+@media(max-width:1080px){.app{grid-template-columns:200px minmax(0,1fr) minmax(0,380px)}.tools{display:none}}
+@media(max-width:820px){
+  body{overflow-x:hidden;overflow-y:auto}
+  .app{display:flex;flex-direction:column;height:auto}
+  #stage{position:relative;height:46vh;min-height:300px;order:0}
+  header{order:-1;position:sticky;top:0;z-index:3;height:58px;flex:none;background:rgba(7,6,11,.92)}
+  nav{order:1;flex-direction:row;overflow-x:auto;padding:12px 16px;gap:6px}
+  aside{order:2}
+  footer{order:3;flex-wrap:wrap}
+  .ask{flex:1 1 100%}
+  footer .btn{flex:1}
+  nav .lbl,nav .prog,.mini{display:none}
+  .step{grid-template-columns:24px auto;white-space:nowrap;flex:none}
+  .center{position:absolute;top:58px;left:0;right:0;height:46vh;min-height:300px;padding:0 16px 14px}
+  .say h1{font-size:28px}.say p{display:none}
+  aside{margin:0 16px;max-height:none}
+  footer{padding:14px 16px 24px}
+}
+@media(max-width:820px){
+  body.is-intro{overflow:hidden}
+  .niches{grid-template-columns:1fr}
+  .niche{padding:11px 14px}
+  .intro{padding-bottom:20px}
+  .intro p{margin:8px auto 14px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.step,.toast,nav,aside,footer,.center,.intro,.niche{transition:none}.ind,.prog i{transition:none}.step.just i path{animation:none}.ecl *,.ecl{animation:none!important}.fold-c,.fold-b svg,aside{transition:none}}
+</style>
+</head>
+<body class="is-intro">
+<script>{const h=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.body.animate)h.classList.add('abrindo')}</script>
+<div class="abre" id="abre" aria-hidden="true">
+  <svg viewBox="-110 -110 220 220">
+    <defs><radialGradient id="ab-sol" cx="46%" cy="54%" r="60%"><stop offset="0" stop-color="#ff6b78"/><stop offset=".6" stop-color="#ff2a3d"/><stop offset="1" stop-color="#c8152a"/></radialGradient>
+      <clipPath id="ab-recorte"><circle r="84"/></clipPath>
+      <mask id="ab-cresc" maskUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220"><circle r="92" fill="#fff"/><circle cx="12" cy="-8" r="80" fill="#000"/></mask></defs>
+    <g class="mostrador" stroke="#6f6680" stroke-width="1"></g>
+    <circle class="guia" r="84" fill="none" stroke="#2a2236" stroke-width="1"/>
+    <circle class="sol" r="84" fill="url(#ab-sol)"/>
+    <g clip-path="url(#ab-recorte)"><circle class="lua" cx="12" cy="-8" r="80" fill="#07060b"/></g>
+    <circle class="olho" cx="-2" cy="-2" r="7" fill="#ff2a3d"/><circle class="olho" cx="30" cy="-2" r="7" fill="#ff2a3d"/>
+    <circle class="anel" r="84" fill="none" stroke="#ff2a3d" stroke-width="2.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90)"/>
+    <g class="giro"><g class="ponta"><circle cy="-84" r="2.6" fill="#fff"/></g></g>
+    <g mask="url(#ab-cresc)"><circle class="reflexo" r="84" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray=".07 .93" stroke-dashoffset="-.3" transform="rotate(-90)" opacity="0"/></g>
+  </svg>
+  <p class="nome"><span class="letras">Umbra</span><i>.</i></p>
+  <p class="sub2">a ferramenta que cria canais</p>
+  <button class="pula" type="button">Pular</button>
+</div>
+<section class="intro" id="intro" aria-label="Começar um canal">
+  <div class="k">Umbra · nichos em alta do Sorge</div>
+  <h1 id="ih" aria-label="Que canal vamos criar?">Que canal vamos criar?</h1>
+  <p>Eu estudo os canais que já deram certo e entrego o seu pronto, do nome ao primeiro vídeo.</p>
+  <div class="modo" id="modo" role="group" aria-label="Como começar"><button type="button" data-m="sorge" aria-pressed="true">Modelar do Sorge</button><button type="button" data-m="orig" aria-pressed="false">Ideia original</button><button type="button" data-m="meu" aria-pressed="false">Meu canal</button></div>
+  <div class="niches" id="niches"></div>
+  <form class="own" id="own"><input id="ownq" type="text" placeholder="Ou descreva sua ideia de canal" aria-label="Descrever uma ideia de canal"><button class="btn" type="submit">Começar</button></form>
+  <div class="rota" id="rota"></div>
+</section>
+<div class="app">
+  <div id="stage" aria-hidden="true"><div class="fallback" id="fb"><svg viewBox="0 0 200 200" width="220" height="220"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/></svg></div></div>
+  <header>
+    <div class="brand"><svg viewBox="0 0 200 200" width="24" height="24" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="7" fill="#ff2a3d"/><circle cx="130" cy="98" r="7" fill="#ff2a3d"/></svg>Umbra<span style="color:var(--red)">.</span></div>
+    <div class="tools" aria-label="Ferramentas ligadas"><span>Sorge</span><span>Anima</span><span>Minos</span><span>Cerebi</span></div>
+    <button class="liga" id="liga" type="button"><i></i><span>Conectar o seu Claude</span></button>
+  </header>
+  <nav aria-label="Passo a passo do canal">
+    <span class="ind" id="ind" aria-hidden="true"></span>
+    <div class="lbl">Nascimento do canal</div>
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+    <div id="steps" style="display:contents"></div>
+    <div class="mini"><b>Ponto Cego</b>canal em formação · exemplo</div>
+  </nav>
+  <section class="center" aria-live="polite"><div class="say" id="say"><div class="k" id="sk"></div><h1 id="sh"></h1><p id="sp"></p></div></section>
+  <aside id="panel" aria-live="polite"></aside>
+  <footer>
+    <form class="ask" id="ask"><input id="q" type="text" placeholder="Peça um ajuste: &quot;nome mais curto&quot;, &quot;tom menos sombrio&quot;…" aria-label="Pedir um ajuste à Umbra"><button class="btn" type="submit">Pedir</button></form>
+    <button class="btn" id="prev" type="button">Voltar</button>
+    <button class="btn go" id="next" type="button">Aprovar e seguir</button>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="con" id="con" role="dialog" aria-modal="true" aria-labelledby="con-t">
+  <form class="con-box" id="conf" autocomplete="off">
+    <h2 id="con-t">Conectar o seu Claude</h2>
+    <p class="hint" style="margin:0;color:var(--muted)">A Umbra pensa com o Claude da sua conta. Você paga o uso direto à Anthropic.</p>
+    <ol>
+      <li>Entre em <b>console.anthropic.com</b>. É a conta de API da Anthropic, separada do plano Claude.</li>
+      <li>Em <b>Billing</b>, coloque crédito. Em <b>Limits</b>, defina um limite de gasto por mês.</li>
+      <li>Em <b>API Keys</b>, crie uma chave com o nome "Umbra" e cole aqui.</li>
+    </ol>
+    <label for="c-acesso">Acesso da Umbra (vem no e-mail da assinatura)</label>
+    <input id="c-acesso" type="text" spellcheck="false">
+    <label for="c-chave">Chave da API do Claude</label>
+    <input id="c-chave" type="password" spellcheck="false" placeholder="sk-ant-…">
+    <div class="chk"><input id="c-lembra" type="checkbox"><label for="c-lembra" style="margin:0">Lembrar a chave neste navegador</label></div>
+    <label>Como a Umbra pensa</label>
+    <div class="seg" id="c-modo"><button type="button" data-v="qualidade"><b>Qualidade máxima</b>Pensa mais em cada etapa</button><button type="button" data-v="economico"><b>Econômico</b>Gasta menos, pensa um pouco menos</button></div>
+    <p class="nota">A chave fica neste navegador. Em cada etapa ela vai até a Anthropic passando pela Umbra, que usa e esquece: não guarda nem registra. Cada canal novo custa alguns dólares de uso na sua conta.</p>
+    <div class="msg" id="c-msg" role="status"></div>
+    <div class="acts"><button class="btn" type="button" id="c-esquece">Esquecer a chave</button><button class="btn" type="button" id="c-fecha">Fechar</button><button class="btn go" type="submit">Conectar</button></div>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const logo=`<svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0e1b29" stroke="#eef3f7" stroke-width="3"/><path d="M14 50C28 30 72 30 86 50C72 70 28 70 14 50Z" fill="#eef3f7"/><rect x="45" y="26" width="10" height="48" rx="5" fill="#0e1b29"/><circle cx="50" cy="50" r="5" fill="#f2c14e"/></svg>`;
+const BIBLIOTECA=15; // a lista de canais de referência fica com a equipe e cresce com o tempo; a tela só mostra pontos anônimos
+// dois caminhos de entrada: modelar o que o Sorge achou, ou criar do zero com a biblioteca
+const MODOS={
+ sorge:{k:'Umbra · nichos em alta do Sorge',ph:'Ou cole o link de um vídeo do Sorge',etapa:'Etapa 1 de 7 · do Sorge',rota:['Sorge','Umbra','Anima'],nota:'modela o vídeo achado; o alvo segue pela esteira do Sorge',
+  niches:[['Lugares proibidos','Lugares reais onde você não deveria estar','em alta',''],['Pré-história e oceano','Animais extintos, abismo e eras antigas','subindo',''],['"E se você…"','Hipóteses animadas em segunda pessoa','lotado','cool']]},
+ orig:{k:'Umbra · ideia original com a biblioteca',ph:'Descreva sua ideia de canal',etapa:'Etapa 1 de 7 · da biblioteca',rota:['Biblioteca','Umbra','Anima'],nota:'cria do zero com a biblioteca e entrega a ficha direto à Anima',
+  niches:[['Mistérios do Brasil','Lugares e casos reais, contados de perto','espaço livre',''],['Arte com segredo','Detalhes escondidos em pinturas famosas','nicho estreito','cool'],['Ciência em você','O corpo e o universo vividos em segunda pessoa','subindo','']]},
+ meu:{k:'Umbra · régua do seu canal',h:'Qual é o seu canal?',p:'Eu leio o canal que você já tem e monto a régua para a Anima editar com a cara dele.',ph:'Cole o link do seu canal: youtube.com/@seucanal',etapa:'Etapa 1 de 4 · do seu canal',rota:['Seu canal','Umbra','Anima'],nota:'lê o canal que já existe e entrega a régua da edição à Anima',info:true,
+  niches:[['Identidade','Cores, fontes e símbolo do banner e das thumbs','medido',''],['Fórmula','Títulos e thumbs que mais trouxeram views','medido',''],['Edição','Raio-X de 3 vídeos fortes, feito na Anima','com a Anima','cool']]}
+};
+let modo='sorge';
+/* Ficha do canal no formato que a Anima lê (Biblioteca dos canais → Colar ficha da Umbra).
+   As telas mostram o exemplo Ponto Cego; o botão leva a ficha do primeiro canal real, o Alfinete Rubro (aprovado em 17/12/2026).
+   No produto, a Umbra preenche esta ficha com o canal aprovado nas etapas. */
+const CANAL={"versao":1,"origem":"Umbra · criar canal","nome":"Alfinete Rubro","arroba":"@alfineterubro","frase":"LUGARES · CASOS · SEGREDOS",
+ "conceito":"Lugares reais do Brasil onde aconteceu algo estranho, contados de perto, como se você estivesse lá.",
+ "publico":"Brasileiros de 25 a 55 anos, curiosos por história, mistério e lugares do país; assistem à noite, com fone ou na TV, e querem fato real, não lenda inventada.",
+ "tom":"Segunda pessoa ('você chega', 'você olha'). Voz grave, calma e investigativa, sem gritar nem dramatizar. Frases curtas. Toda afirmação forte vem com data, número ou fonte. Respeito com vítimas. Quando algo não é confirmado, a narração diz isso.",
+ "ritmo":{"duracao":"10 a 16 minutos","publicacao":"terça e sábado","gancho":"O fato estranho aparece nos primeiros 10 a 15 segundos, antes de qualquer marca ou apresentação","ident":"Depois do gancho, entre 20 e 30 segundos, entra a assinatura de 2 segundos","blocos":"3 a 5 blocos de 2 a 3 minutos; cada bloco fecha com uma pergunta ou virada que puxa o próximo","cortes":"Imagem nova a cada 4 a 7 segundos; nos momentos de tensão a troca fica mais lenta, não mais rápida","respiro":"1 ou 2 pausas de silêncio de 1 a 2 segundos por vídeo, nos pontos mais pesados"},
+ "paleta":{"fundo":"#0b0a0c","texto":"#e8e1d6","destaque":"#9e1b22","alerta":"#5a0d13","apoio":"#6b6660"},
+ "fontes":{"titulo":"Fraunces 600","texto":"Inter 500"},
+ "simbolo":{"o_que_e":"Um alfinete de cabeça rubra cravado no mapa: marca o lugar exato da história","como_aparece":["Crava no mapa cada vez que um lugar novo é apresentado, com um leve tremor e ondas no ponto","Marca d'água pequena no canto inferior direito, o vídeo todo, 60% de opacidade","Na assinatura depois do gancho e no fim, cravando no próximo lugar"]},
+ "elementos":{"mapa":"Mapa escuro com linhas de contorno topográficas finas em osso a 20-30%. Parte do Brasil inteiro e aproxima até o ponto; o alfinete crava no fim do zoom.","carimbo":"Texto curto tipo 'ARQUIVO · 1897' ou 'NÃO CONFIRMADO', em rubro, levemente inclinado, com borda gasta. No máximo 1 por bloco.","legenda_de_nome":"Faixa baixa à esquerda: filete rubro vertical, nome em Inter osso, função em Inter cinza menor. Entra deslizando 20 px e sai em fade.","coordenada":"Formato 00°00′ S · 00°00′ O, em Inter espaçada, osso a 40-45%, logo abaixo do alfinete quando ele crava.","foto_de_arquivo":"Preto e branco ou sépia leve, zoom lento de 3 a 5% (Ken Burns), crédito da fonte no canto inferior em cinza. Reconstrução por IA sempre leva a etiqueta 'reconstrução'."},
+ "acabamento":{"grao":"Grão fino de filme, 3 a 5%","vinheta":"Escurecimento nas bordas, 20 a 25%","textura":"Papel antigo sutil só em documentos e recortes; o resto fica limpo","transicoes":"Corte seco ou fade curto para preto; sem efeitos de transição chamativos"},
+ "abertura_e_fim":{"abertura":"Abre direto no gancho com imagem do lugar e narração; sem logo no início. Depois do gancho entra a assinatura de 2 s: mapa escuro, o alfinete crava e aparece o nome 'Alfinete Rubro' em Fraunces.","fim":"Fecha com uma pergunta ao espectador sobre o caso. Depois o mapa volta, o alfinete crava no próximo lugar e a narração anuncia: 'o próximo alfinete é aqui'. Tela final de 20 s com 2 vídeos e o botão de inscrição."},
+ "nunca":["Inventar fato, data ou número","Apresentar lenda como verdade sem avisar","Mostrar sangue, corpos ou sofrimento de vítimas reais","Fazer piada com tragédia","Usar imagem de IA imitando foto histórica sem a etiqueta 'reconstrução'","Deixar a música mais alta que a narração","Usar cores fora da paleta, brilho, neon ou legenda amarela","Usar setas, círculos vermelhos ou emojis","Usar título que o vídeo não cumpre","Citar ou imitar outros canais"],
+ "regra_thumb":"Foto real e escura do lugar, de preferência a imagem mais estranha do caso. No máximo 3 palavras grandes em osso, com 1 palavra em rubro. Alfinete rubro cravado no ponto exato. Sem rosto, a menos que seja uma figura histórica do caso. Sem setas, círculos ou moldura.",
+ "formula_titulo":"O/A [lugar] a [número] de [referência conhecida] onde [fato estranho]",
+ "temas":["Canudos: a cidade que o Exército destruiu em 1897 está embaixo d'água e só aparece na seca","Ilha da Queimada Grande: a ilha onde é proibido desembarcar","Edifício Joelma: o prédio de São Paulo que mudou de nome depois do incêndio","Colônia Cecília: a vila anarquista que existiu no Paraná","São Miguel das Missões: as ruínas da cidade que os jesuítas deixaram","Fordlândia: a cidade americana que a Ford construiu na Amazônia e abandonou","Paranapiacaba: a vila inglesa que vive coberta de neblina","Serra do Roncador: a serra onde um explorador inglês sumiu procurando uma cidade perdida","Ilha Anchieta: o presídio de onde os presos fugiram em massa em 1952","Vila Velha (PR): as rochas que parecem ruínas de uma cidade"]};
+const ANIMA='https://claude.ai/artifact/WhqmCsNAbAdJ4XvvoG6UBn';
+async function copia(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  try{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(e){return false}
+}
+const fichaAtual=()=>real&&fichaReal()?fichaReal():S===S_MEU?REGUA:CANAL;
+async function levar(){
+  const F=fichaAtual(),json=JSON.stringify(F,null,2),ok=await copia(json),ehRegua=S===S_MEU||S===S_MEU_REAL,nota=real?'Montada pela Umbra com as etapas que você aprovou.':ehRegua?'Exemplo do protótipo: no produto vai a régua do seu canal.':'O primeiro canal real da Umbra.';
+  let w=$('levar');if(!w){w=document.createElement('div');w.id='levar';w.className='it pick';w.style.marginTop='14px';$('panel').append(w)}
+  w.innerHTML=`<b>${ok?(!ehRegua?'Ficha':'Régua')+' do '+F.nome+' copiada':'Copie a '+(!ehRegua?'ficha':'régua')+' do '+F.nome+' abaixo'}</b><span>${nota} Na Anima: Biblioteca dos canais → <em style="color:inherit">Colar ficha da Umbra</em> → Guardar a ficha. O Claude monta a folha de prova da edição.</span><div class="pop-actions"><a class="btn go" href="${ANIMA}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Abrir a Anima</a><button class="btn" type="button" id="recopiar">Copiar de novo</button></div>${fold('Ver a ficha',Object.keys(F).length,`<pre style="margin:0;padding:12px 14px;max-height:240px;overflow:auto;font:12px/1.45 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap">${esc(json)}</pre>`,!ok)}`;
+  w.scrollIntoView({block:'nearest',behavior:menos?'auto':'smooth'});
+  toast(ok?(!ehRegua?'Ficha':'Régua')+' do '+F.nome+' copiada. Cole na Anima.':'Não deu para copiar sozinho: copie a ficha no painel');
+}
+const it=(a,b,tag)=>`<li class="it"><div class="row2"><b>${a}</b>${tag?`<span class="tag ${tag}">${{auto:'automático',you:'com você',guide:'guiado',med:'medido',pal:'confirme'}[tag]}</span>`:''}</div>${b?`<span>${b}</span>`:''}</li>`;
+const POP=[
+ ['Dia 0 · Criar o canal',[['Conta de marca no YouTube','Passo a passo com prints','guide'],['Nome Ponto Cego e @pontocego','Conferir se o @ está livre','guide'],['Logo e banner','800×800 e 2560×1440, prontos para subir','auto'],['Descrição e palavras-chave','Já escritas e aplicadas','auto'],['País, idioma e público','Brasil · português · não infantil','auto'],['Links e e-mail de contato','Textos prontos para colar','guide'],['Verificação por telefone','Libera vídeos longos e thumbs','you']]],
+ ['Semana 1 · Primeiro vídeo',[['Vídeo 1: Ilha da Queimada Grande','Terça às 18h · 13 min','auto'],['Thumb no padrão do canal','Uma imagem, até 3 palavras, uma em amarelo',''],['Trailer para quem não é inscrito','45 segundos com a promessa',''],['Playlist "Mapa proibido"','Criada e ligada à página inicial','auto']]],
+ ['Mês 1 · Ritmo',[['Dois vídeos por semana','Terça e sexta, sempre às 18h',''],['A fórmula fica fixa por 8 vídeos','Só o lugar muda',''],['O que passar da média vira série','O formato que deu certo ganha variações','']]],
+ ['Depois de 10 vídeos · Cerebi',[['Cerebi compara com as referências','O que segurou e o que perdeu público',''],['Produto do canal','Guia em PDF "Mapa proibido"','']]],
+];
+// abas que abrem e fecham: a tela mostra só o essencial, o resto fica a um clique
+const CHEV='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+const fold=(label,n,inner,open)=>`<div class="fold${open?' open':''}"><button class="fold-b" type="button" aria-expanded="${!!open}"><span>${label}</span><em>${n}</em>${CHEV}</button><div class="fold-c"><div>${inner}</div></div></div>`;
+const lista=rows=>`<ul class="list">${rows.join('')}</ul>`;
+const S_CRIAR=[
+ {n:'Referências',k:'Etapa 1 de 7 · do Sorge',h:'Estudando o que já deu certo',p:'Títulos, thumbs, duração e identidade dos canais que explodiram no nicho.',
+  m:{amp:.07,freq:1.1,spd:.35,rim:.9,heat:0,lay:'orbit',seed:0,scan:1},
+  body:()=>''},
+ {n:'Padrões',k:'Etapa 2 de 7',h:'O que se repete nos que explodiram',p:'O que vale para todos, não o estilo de um só.',
+  m:{amp:.15,freq:1.7,spd:.6,rim:.9,heat:.16,band:1,lay:'absorb',seed:0,eo:.55,ecl:.75},
+  body:()=>`<h2>Nove padrões</h2><p class="hint">Da biblioteca de referências da Umbra</p>${fold('Mostrar os padrões',9,lista([['Uma fórmula de título','A mesma estrutura, trocando só o tema'],['O "você" no centro','O espectador dentro da história'],['Número exato no título','"A 1.629 metros de profundidade"'],['A duração segue o formato','9 a 16 min; documentário vai a 20 ou 30'],['Thumb simples','Uma imagem e de 2 a 4 palavras'],['Identidade em três peças','Logo, banner com linha de apoio, uma cor'],['Sucesso vira série','O vídeo que deu certo ganha variações'],['Algo além do vídeo','Curso, loja ou membros'],['Trazer de fora funciona','Formato estrangeiro bem adaptado']].map(([a,b])=>`<li class="it"><b>${a}</b><span>${b}</span></li>`)))}`},
+ {n:'Conceito',k:'Etapa 3 de 7',h:'Um canal sobre os lugares que o mapa esconde',p:'A promessa do canal, fechada antes de seguir.',
+  m:{amp:.04,freq:1.1,spd:.28,rim:.95,heat:0,band:.12,seed:0},
+  body:()=>`<h2>Conceito</h2><p class="hint">A promessa</p>${lista(['<li class="it pick"><b>Os lugares reais onde você não deveria estar, e o que aconteceria se estivesse.</b></li>'])}${fold('Mostrar o conceito completo',4,lista([['Ponto de vista','Você: cada vídeo coloca o espectador lá dentro.'],['Universo','Ilhas proibidas, cidades vazias, cavernas, zonas de exclusão, bases abandonadas: 30 temas listados.'],['Ritmo','12 a 15 min, terça e sexta às 18h.'],['Além do vídeo','Série "Mapa proibido" e, depois, um guia em PDF.']].map(([a,b])=>`<li class="it"><b>${a}</b><span>${b}</span></li>`)))}`},
+ {n:'Nome',k:'Etapa 4 de 7',h:'Cinco nomes, um escolhido',p:'Curto, fácil de falar e sem lembrar outro canal.',
+  m:{amp:.08,freq:2.2,spd:.5,rim:.9,heat:.05,lay:'names',seed:0,lookY:.55},
+  body:()=>`<h2>Nome e @</h2><p class="hint">O escolhido</p>${lista(['<li class="it pick"><div class="row2"><b>Ponto Cego</b><em>escolhido</em></div><span>@pontocego · o que o mapa não mostra</span></li>'])}${fold('Ver as outras opções',4,lista([['Zona Fechada','@zonafechada · direto, soa como aviso'],['Fora do Mapa','@foradomapa · claro, mas comum'],['Entrada Proibida','@entradaproibida · forte, um pouco longo'],['Sem Volta','@semvolta · curto, mais sombrio']].map(([a,b])=>`<li class="it"><b>${a}</b><span>${b}</span></li>`)))}`},
+ {n:'Identidade',k:'Etapa 5 de 7 · com o Ateliê do Minos',h:'Logo, banner e a assinatura da thumb',p:'Tudo sai do conceito: um olho com a pupila cortada.',
+  m:{amp:.07,freq:1.0,spd:.3,rim:1,heat:.04,tint:1,seed:0,lookX:.45},
+  body:()=>`<h2>Identidade</h2><p class="hint">Rascunho para aprovar</p><div class="idn"><div class="banner">${logo}<div><b>Ponto Cego</b><small>Lugares · Silêncio · Perigo</small></div></div><div class="thumb"><b>Você não <span>volta</span></b><svg viewBox="0 0 60 100"><path d="M30 8l20 92H10z" fill="#08111a"/><circle cx="30" cy="22" r="3" fill="#f2c14e"/></svg></div>${fold('Ver paleta e regra da thumb',4,`<div class="fold-in"><div class="sw">${[['Noite','#0e1b29'],['Mar','#1d3446'],['Névoa','#eef3f7'],['Aviso','#f2c14e']].map(([a,b])=>`<div><i style="background:${b}"></i>${a}</div>`).join('')}</div><p class="hint" style="margin:12px 0 0">Uma imagem, até 3 palavras, uma em amarelo.</p></div>`)}</div>`},
+ {n:'Configuração',k:'Etapa 6 de 7',h:'Tudo pronto para o canal no YouTube',p:'O que a API permite, a Umbra aplica quando você entra com o Google.',
+  m:{amp:.04,freq:1.2,spd:.25,rim:.9,heat:0,tint:.45,wire:1,seed:0,eo:.85,ecl:.55},
+  body:()=>`<h2>Configurações</h2><p class="hint">6 automáticas · 3 guiadas</p>${fold('Mostrar configurações',9,lista([['Descrição','"Os lugares reais onde você não deveria estar…" · 640 de 1.000 caracteres','auto'],['Palavras-chave','lugares proibidos, mistérios, ilhas, zonas de exclusão…','auto'],['País e idioma','Brasil · português','auto'],['Público infantil','Não é para crianças','auto'],['Banner','2560×1440, até 6 MB','auto'],['Playlists e seções','Mapa proibido · Ilhas · Cidades vazias','auto'],['Nome, @ e foto','Passo a passo no YouTube Studio','you'],['Links e e-mail','Textos prontos para colar','you'],['Telefone e verificação','Sempre com você','you']].map(([a,b,c])=>`<li class="it"><div class="row2"><b>${a}</b><span class="tag ${c}">${c==='auto'?'automático':'guiado'}</span></div><span>${b}</span></li>`)))}`},
+ {n:'Primeiros vídeos',k:'Etapa 7 de 7 · segue para a Anima',h:'O canal nasce com dez vídeos planejados',p:'Daqui em diante, a esteira assume: Anima, Minos e Cerebi.',
+  m:{amp:.1,freq:1.5,spd:.45,rim:.9,heat:.1,lay:'videos',seed:1,coreX:-.9,coreZ:-.9,seedX:.95,seedY:.45,lookX:.6,lookY:.25},
+  body:()=>`<h2>Fórmula</h2><p class="hint">Todo título segue o mesmo molde</p>${lista(['<li class="it pick"><b>"O que acontece se você entrar em X?"</b><span>Vídeo 1: Ilha da Queimada Grande · 13 min</span></li>'])}${fold('Mostrar títulos',5,lista(['O que acontece se você entrar na Ilha da Queimada Grande?','O que acontece se você passar a noite em Pripyat?','O que acontece se você descer na Caverna de Krubera?','O que acontece se você pisar na Ilha Sentinela do Norte?','O que acontece se você entrar na Área 51?'].map(t=>`<li class="it"><b>${esc(t)}</b></li>`)))}<button class="btn go" id="toAnima" type="button" style="margin-top:14px;width:100%">Levar a ficha para a Anima</button>`},
+];
+/* caminho "Meu canal": a Umbra lê um canal que já existe e monta a régua da edição para a Anima.
+   Só para o canal da própria pessoa (o login Google confirma); canais de outros entram só como padrões na biblioteca.
+   No protótipo, a leitura mostra o exemplo Ponto Cego. */
+const REGUA={"versao":1,"origem":"Umbra · canal existente (exemplo do protótipo)","nome":"Ponto Cego","arroba":"@pontocego",
+ "confianca":{"paleta":"medido","formula_titulo":"medido","regra_thumb":"medido","ritmo":"raio-X da Anima","fontes":"palpite","simbolo":"palpite"},
+ "conceito":"Os lugares reais onde você não deveria estar, e o que aconteceria se estivesse.",
+ "tom":"Segunda pessoa, calma, sem inventar fato.",
+ "ritmo":{"duracao":"12 a 15 minutos","publicacao":"terça e sexta às 18h","gancho":"O perigo do lugar aparece antes dos 15 segundos, sem logo","cortes":"Imagem nova a cada 5 a 8 segundos"},
+ "paleta":{"fundo":"#0e1b29","texto":"#eef3f7","destaque":"#f2c14e","alerta":"#1d3446"},
+ "fontes":{"titulo":"Inter Tight 700","texto":"Space Grotesk 500"},
+ "simbolo":{"o_que_e":"Um olho com a pupila cortada","como_aparece":["No logo e na marca d'água do canto dos vídeos"]},
+ "acabamento":{"grao":"Grão fino","vinheta":"Bordas escuras"},
+ "regra_thumb":"Uma imagem, até 3 palavras, uma em amarelo.",
+ "formula_titulo":"O que acontece se você entrar em X?",
+ "nunca":["Inventar fato ou número","Citar ou imitar outros canais"]};
+const S_MEU=[
+ {n:'Leitura',k:'Etapa 1 de 4 · do seu canal',h:'Lendo o seu canal',p:'Vídeos, títulos, thumbs, banner e foto. Tudo público, sem senha.',m:S_CRIAR[0].m,
+  body:()=>`<h2>O que a Umbra leu</h2><p class="hint">Tudo público, sem senha</p>${lista([it('Canal confirmado','Você entrou com o Google: a régua é só do seu canal','you'),it('42 vídeos','Títulos, duração, views e dia de postagem','auto'),it('Banner, foto e 12 thumbs','Para medir as cores e achar fontes e símbolo','auto'),it('3 vídeos para o raio-X','Os que mais seguraram o público vão para a Anima','auto')])}`},
+ {n:'Identidade',k:'Etapa 2 de 4',h:'As cores e o símbolo que já são seus',p:'Medido nas imagens do canal. O que for palpite, você confirma.',m:S_CRIAR[4].m,
+  body:()=>`<h2>Identidade</h2><p class="hint">Medido: a Umbra tem certeza · Confirme: é palpite</p><div class="sw">${[['Fundo','#0e1b29'],['Apoio','#1d3446'],['Texto','#eef3f7'],['Destaque','#f2c14e']].map(([a,b])=>`<div><i style="background:${b}"></i>${a}</div>`).join('')}</div>${lista([it('Paleta','Medida no banner, na foto e nas thumbs','med'),it('Fontes','Inter Tight nos títulos · Space Grotesk no texto','pal'),it('Símbolo','Um olho com a pupila cortada, no logo e no canto dos vídeos','pal')])}`},
+ {n:'Fórmula',k:'Etapa 3 de 4',h:'O que faz o seu canal dar view',p:'Tirado dos títulos e das thumbs que mais trouxeram público.',m:S_CRIAR[1].m,
+  body:()=>`<h2>Fórmula</h2><p class="hint">Dos vídeos acima da média do canal</p>${lista(['<li class="it pick"><b>"O que acontece se você entrar em X?"</b><span>Em 7 dos 10 vídeos que mais deram view</span></li>',it('Regra da thumb','Uma imagem, até 3 palavras, uma em amarelo','med'),it('Duração','12 a 15 min, a faixa que mais segura','med'),it('Postagem','Terça e sexta, às 18h','med')])}`},
+ {n:'Edição',k:'Etapa 4 de 4 · com a Anima',h:'O jeito de editar, medido nos seus vídeos',p:'O raio-X da Anima em 3 vídeos fortes vira o ritmo da régua.',m:S_CRIAR[6].m,
+  body:()=>`<h2>Edição</h2><p class="hint">Do raio-X da Anima em 3 vídeos</p>${lista([it('Gancho','O perigo aparece antes dos 15 s, sem logo','med'),it('Cortes','Imagem nova a cada 5 a 8 s','med'),it('Narração','Segunda pessoa, calma, música baixa','med'),it('Acabamento','Grão fino e bordas escuras','pal')])}<button class="btn go" id="toAnima" type="button" style="margin-top:14px;width:100%">Levar a régua para a Anima</button>`},
+];
+const DONE_MEU=()=>`<h2>Régua do canal</h2><p class="hint">${REGUA.nome} · pronta para a Anima</p>${lista([it('Identidade','Paleta medida, fontes e símbolo confirmados','auto'),it('Fórmula','Título, thumb, duração e postagem','auto'),it('Edição','Gancho, cortes, narração e acabamento','auto')])}<div class="pop-actions"><button class="btn" type="button" id="pdf">Baixar em PDF</button><button class="btn go" type="button" id="send">Levar a régua para a Anima</button></div><p class="ex">Só para o seu canal. Canais de outras pessoas entram na biblioteca apenas como padrões.</p>`;
+/* ---------- Umbra Core: modo real ----------
+   Sem conexão, a página mostra o exemplo Ponto Cego. Conectada, cada etapa pede ao Core
+   (core.umbradark.com.br), que guarda o cérebro e a biblioteca. A biblioteca nunca chega aqui:
+   a parte interna vem trancada no "selo" e a página só devolve. */
+const CORE_URL=(()=>{const q=new URLSearchParams(location.search).get('core');return q&&/^https?:\/\/[\w.:-]+$/.test(q)?q:'https://core.umbradark.com.br'})();
+const cofre={
+  get:k=>sessionStorage.getItem(k)||localStorage.getItem(k)||'',
+  set:(k,v,fica)=>{sessionStorage.setItem(k,v);if(fica)localStorage.setItem(k,v);else localStorage.removeItem(k)},
+  del:k=>{sessionStorage.removeItem(k);localStorage.removeItem(k)}};
+const conectado=()=>!!(cofre.get('umbra_acesso')&&cofre.get('umbra_chave'));
+let real=false;
+const R={dados:{},res:{},selo:'',gerando:-1,erro:null,escolha:{nome:0,simbolo:0},modo:localStorage.getItem('umbra_modo')||'qualidade'};
+const zeraR=()=>{R.dados={};R.res={};R.selo='';R.gerando=-1;R.erro=null;R.escolha={nome:0,simbolo:0}};
+async function pedeCore(etapa,ajuste){
+  let r;
+  try{r=await fetch(CORE_URL+'/etapa',{method:'POST',headers:{'content-type':'application/json','x-umbra-acesso':cofre.get('umbra_acesso'),'x-claude-chave':cofre.get('umbra_chave')},body:JSON.stringify({etapa,modo:R.modo,dados:R.dados,selo:R.selo,ajuste:ajuste||undefined})})}
+  catch(e){throw new Error('Não consegui falar com o servidor da Umbra. Confira a internet e tente de novo.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('O servidor da Umbra respondeu de um jeito estranho. Tente de novo.')}
+  if(j.erro){const e=new Error(j.erro);e.conectar=r.status===401||/chave|Acesso/i.test(j.erro);throw e}
+  if(j.selo)R.selo=j.selo;return j.resultado;
+}
+const cor=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#16111f';
+const svgImg=(svg,cls='')=>svg?`<img class="${cls}" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`:'';
+const fonteDe=f=>{const m=String(f||'').match(/^([A-Za-z0-9 ]+?)\s*(\d{3})?$/);return m?{fam:m[1].trim(),peso:m[2]||'600'}:{fam:'Inter Tight',peso:'600'}};
+function carregaFonte(f){const {fam,peso}=fonteDe(f),id='gf-'+fam.replace(/ /g,'-')+peso;if(document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${fam.replace(/ /g,'+')}:wght@${peso}&display=swap`;document.head.append(l)}
+const tagFonte=v=>v==='medido'?'med':'pal';
+const lt=(a,b,extra='')=>`<li class="it${extra}"><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:''}</li>`;
+const nomeAtual=()=>{const r=R.res.nomes&&R.res.nomes.ranking;return r&&r[R.escolha.nome]||null};
+
+/* etapas reais: quais pedidos ao Core cada uma faz e como mostra o resultado */
+const ETAPAS_CRIAR=[
+ {pede:['entrada','referencias'],body:()=>{const r=R.res.referencias,e=R.res.entrada||{};return `<h2>O que já deu certo</h2><p class="hint">Da biblioteca da Umbra, sem citar canais</p>${lista([lt(r.resumo,'',' pick'),lt('Espaço livre',r.espaco_livre)])}${(e.duvidas||[]).length?fold('Antes de seguir',e.duvidas.length,lista(e.duvidas.map(d=>lt(d,'Responda no campo de ajuste, embaixo'))),true):''}`}},
+ {pede:['padroes'],body:()=>{const r=R.res.padroes,v=(r.padroes||[]).filter(p=>p.vale);return `<h2>Padrões para este canal</h2><p class="hint">O diferencial</p>${lista([lt(r.diferencial,'',' pick')])}${fold('Mostrar os padrões que valem',v.length,lista(v.map(p=>lt(p.como,''))))}`}},
+ {pede:['conceito'],body:()=>{const c=R.res.conceito,t=c.thumb||{},ri=c.ritmo||{},temas=c.temas||[];return `<h2>Conceito</h2><p class="hint">A promessa</p>${lista([lt(c.promessa,'',' pick')])}${fold('Mostrar o conceito completo',6,lista([lt('Ponto de vista',c.ponto_de_vista),lt('Fórmula de título',`${c.formula_titulo||''} · ex.: ${c.exemplo_titulo||''}`),lt('Thumb',`${t.regra||''} Elemento fixo: ${t.elemento_fixo||''}`),lt('Linha de apoio',c.linha_de_apoio),lt('Ritmo',`${ri.duracao||''} · ${ri.dias||''}`),lt('Além do vídeo',c.alem_do_video)]))}${fold('Ver os temas',temas.length,lista(temas.map(x=>`<li class="it"><b>${esc(x.tema)}</b><span>${esc(x.fato||'')}</span>${x.conferir?`<em>Conferir: ${esc(x.conferir)}</em>`:''}</li>`)))}`}},
+ {pede:['nomes'],body:()=>{const r=R.res.nomes,rk=r.ranking||[];if(!rk.length)return `<h2>Nome e @</h2><p class="hint">Nenhum nome livre desta vez</p>${lista([lt('Todos os @ propostos já existem no YouTube','Peça um ajuste embaixo, por exemplo "nomes de duas palavras"')])}`;
+   return `<h2>Nome e @</h2><p class="hint">Todos com o @ livre agora · toque para escolher</p><ul class="list">${rk.map((n,i)=>`<li><button type="button" class="it btnit${i===R.escolha.nome?' pick':''}" data-nome="${i}"><div class="row2"><b>${esc(n.nome)}</b>${i===R.escolha.nome?'<em>escolhido</em>':''}</div><span>@${esc(n.arroba)} · ${esc(n.por_que||'')}</span></button></li>`).join('')}</ul>${fold('Nomes conferidos no YouTube',(r.conferidos||[]).length,lista((r.conferidos||[]).map(c=>lt(c.nome,'@'+c.arroba+' · '+c.situacao))))}`}},
+ {pede:['identidade','simbolos'],body:()=>{const d=R.res.identidade,p=d.paleta||{},f=d.fontes||{},ops=(R.res.simbolos&&R.res.simbolos.opcoes)||[],sim=ops[R.escolha.simbolo]||ops[0],n=nomeAtual()||{},c=R.res.conceito||{};carregaFonte(f.titulo);carregaFonte(f.texto);const ft=fonteDe(f.titulo);
+   return `<h2>Identidade</h2><p class="hint">${esc((d.simbolo||{}).o_que_e||'')}</p><div class="idn">${ops.length?`<div class="sims">${ops.map((o,i)=>`<button type="button" data-sim="${i}" class="${o===sim?'pick':''}">${svgImg(o.svg)}${esc(o.nome||'Opção '+(i+1))}</button>`).join('')}</div>`:lista([lt('Os símbolos não passaram no filtro','Peça um ajuste para desenhar de novo')])}
+   <div class="banner2" style="background:${cor(p.fundo)};color:${cor(p.texto)}">${sim?svgImg(sim.svg):''}<div><b style="font-family:'${esc(ft.fam)}',var(--title);font-weight:${ft.peso}">${esc(n.nome||'')}</b><small>${esc(c.linha_de_apoio||'')}</small></div></div>
+   <div class="sw" style="grid-template-columns:repeat(5,minmax(0,1fr))">${['fundo','texto','destaque','alerta','apoio'].filter(k=>p[k]).map(k=>`<div><i style="background:${cor(p[k])}"></i>${k}</div>`).join('')}</div></div>
+   ${fold('Fontes e cuidados',2+(d.evitar||[]).length,lista([lt('Fontes',`${f.titulo||''} nos títulos · ${f.texto||''} no texto`),lt('Textura',d.textura),...(d.evitar||[]).map(x=>lt('Evitar',x))]))}${fold('Ideias descartadas',(d.ideias_descartadas||[]).length,lista((d.ideias_descartadas||[]).map(x=>lt(x.ideia,x.por_que))))}`}},
+ {pede:['configuracao'],body:()=>{const c=R.res.configuracao;return `<h2>Configurações</h2><p class="hint">Prontas para o YouTube</p>${lista([`<li class="it"><div class="row2"><b>Descrição</b><button class="btn" type="button" id="copDesc" style="min-height:32px;padding:0 10px;font-size:13px">Copiar</button></div><span style="white-space:pre-wrap">${esc(c.descricao||'')}</span></li>`])}${fold('Palavras-chave e playlists',2+(c.playlists||[]).length,lista([lt('Palavras-chave',(c.palavras_chave||[]).join(', ')),lt('País, idioma e público',`${c.pais||'BR'} · ${c.idioma||'pt-BR'} · ${c.infantil?'infantil':'não é para crianças'}`),...(c.playlists||[]).map(x=>lt('Playlist: '+x.nome,(x.temas||[]).join(' · ')))]))}`}},
+ {pede:['videos'],body:()=>{const v=R.res.videos.videos||[],c=R.res.conceito||{},v1=v[0]||{};return `<h2>Fórmula</h2><p class="hint">Todo título segue o mesmo molde</p>${lista([lt(c.formula_titulo||'',`Vídeo 1: ${v1.titulo||''}`,' pick')])}${fold('Mostrar os 10 títulos',v.length,lista(v.map(x=>`<li class="it"><b>${esc(x.titulo)}</b><span>${esc(x.por_que_agora||'')}</span>${(x.conferir||[]).length?`<em>Conferir: ${esc(x.conferir.join('; '))}</em>`:''}</li>`)))}`}},
+];
+const reguaV=k=>{const r=R.res.regua||{},x=r[k]||{};return x};
+const ETAPAS_MEU=[
+ {pede:['regua'],body:()=>`<h2>O que a Umbra leu</h2><p class="hint">Medido: dá para provar nos dados · Confirme: é palpite</p>${lista(['formula_titulo','duracao','postagem'].map(k=>{const x=reguaV(k);return it(esc({formula_titulo:'Fórmula de título',duracao:'Duração',postagem:'Postagem'}[k]),esc(String(x.valor||'')+(x.prova?' · '+x.prova:'')),tagFonte(x.fonte))}))}`},
+ {pede:['regua'],body:()=>{const pa=reguaV('paleta'),pv=pa.valor||{},fo=reguaV('fontes'),fv=fo.valor||{},si=reguaV('simbolo');return `<h2>Identidade</h2><p class="hint">Medido: a Umbra tem certeza · Confirme: é palpite</p><div class="sw">${Object.keys(pv).map(k=>`<div><i style="background:${cor(pv[k])}"></i>${esc(k)}</div>`).join('')}</div>${lista([it('Paleta',esc(pa.prova||''),tagFonte(pa.fonte)),it('Fontes',esc(`${fv.titulo||''} · ${fv.texto||''}`),tagFonte(fo.fonte)),it('Símbolo',esc(si.valor||''),tagFonte(si.fonte))])}`}},
+ {pede:['regua'],body:()=>{const f=reguaV('formula_titulo'),t=reguaV('regra_thumb');return `<h2>Fórmula</h2><p class="hint">Dos vídeos que mais trouxeram público</p>${lista([`<li class="it pick"><b>${esc(f.valor||'')}</b><span>${esc(f.prova||'')}</span></li>`,it('Regra da thumb',esc(t.valor||''),tagFonte(t.fonte))])}`}},
+ {pede:['regua'],body:()=>{const ids=(R.res.regua.videos_para_raiox||[]).filter(x=>/^[\w-]{6,20}$/.test(x));return `<h2>Edição</h2><p class="hint">O raio-X da Anima nestes vídeos vira o ritmo da régua</p><ul class="list">${ids.map((x,i)=>`<li class="it"><b>Vídeo ${i+1}</b><span><a href="https://youtu.be/${x}" target="_blank" rel="noopener" style="color:inherit">youtu.be/${x}</a></span></li>`).join('')}</ul>`}},
+];
+const etapasReais=()=>S===S_MEU_REAL?ETAPAS_MEU:ETAPAS_CRIAR;
+const pronta=i=>etapasReais()[i].pede.every(k=>k in R.res);
+async function gera(i,ajuste){
+  if(R.gerando>=0)return;R.gerando=i;R.erro=null;pulse=1;
+  try{
+    for(const k of etapasReais()[i].pede){
+      if(k in R.res&&!ajuste)continue;
+      if(ajuste&&k==='entrada'&&R.res.entrada)continue;
+      R.res[k]=await pedeCore(k,ajuste);
+      if(k==='nomes'){R.escolha.nome=0;R.dados.nome=nomeAtual()}
+      else if(k==='simbolos'){R.escolha.simbolo=0}
+      else R.dados[k]=R.res[k];
+    }
+  }catch(e){R.erro={i,msg:e.message,conectar:e.conectar}}
+  R.gerando=-1;pulse=1.2;
+  if(mode==='flow'&&cur===i&&real)swapPanel(corpoReal(i),1);
+}
+const pensaHTML=(i,t)=>`<div class="pensa">${ECL(Math.min(i,6))}<b>${t||'A Umbra está pensando'}</b><span>Cada etapa leva de 20 segundos a 2 minutos. Pode deixar a página aberta.</span></div>`;
+function corpoReal(i){
+  if(R.erro&&R.erro.i===i)return `<h2>Não deu certo</h2><p class="hint">${esc(R.erro.msg)}</p><div class="pop-actions">${R.erro.conectar?'<button class="btn" type="button" id="abreCon">Conectar o seu Claude</button>':'<span></span>'}<button class="btn go" type="button" id="tenta">Tentar de novo</button></div>`;
+  if(!pronta(i)){if(R.gerando<0)setTimeout(()=>gera(i),0);return pensaHTML(i)}
+  return etapasReais()[i].body();
+}
+function refaz(i,ajuste){
+  const E=etapasReais();
+  for(let j=i;j<E.length;j++)E[j].pede.forEach(k=>{if(!(ajuste&&k==='entrada')){delete R.res[k];if(k!=='nomes')delete R.dados[k]}});
+  delete R.res.ficha;delete R.dados.ficha;
+  swapPanel(pensaHTML(i,'Refazendo com o seu pedido'),1);gera(i,ajuste);navSteps();
+}
+const realDe=base=>base.map((s,i)=>({...s,body:()=>corpoReal(i)}));
+const S_REAL=realDe(S_CRIAR).map((s,i)=>({...s,...[{h:'Estudando o que já deu certo',p:'A Umbra escolhe na biblioteca os canais que mais ensinam para a sua ideia.'},{h:'O que se repete nos que explodiram',p:'O que vale para todos, aplicado ao seu canal.'},{h:'A promessa do canal',p:'Fórmula, thumb, ritmo e 30 temas, fechados antes de seguir.'},{h:'Cinco nomes com o @ livre',p:'Conferidos no YouTube agora. Escolha um.'},{h:'Símbolo, cores e fontes',p:'Tudo sai do conceito. Escolha um dos símbolos.'},{h:'Tudo pronto para o canal no YouTube',p:'Descrição, palavras-chave e playlists.'},{h:'O canal nasce com dez vídeos planejados',p:'O vídeo 1 é o tema com o fato mais forte.'}][i]}));
+const S_MEU_REAL=realDe(S_MEU).map((s,i)=>i===0?{...s,p:'Vídeos, títulos, thumbs, banner e foto. Tudo público, sem senha.'}:s);
+const miniReal=()=>{const n=S===S_MEU_REAL?null:nomeAtual();document.querySelector('.mini').innerHTML=`<b>${esc(n?n.nome:S===S_MEU_REAL?'Seu canal':'Canal novo')}</b>${S===S_MEU_REAL?'canal existente':'canal em formação'}`};
+/* ficha final: o Core junta as etapas aprovadas no formato que a Anima lê */
+function fichaReal(){const f=R.res.ficha;if(!f)return null;const n=nomeAtual()||{};return {versao:1,origem:S===S_MEU_REAL?'Umbra · canal existente':'Umbra · criar canal',...f,nome:n.nome||f.nome,arroba:n.arroba?'@'+n.arroba:f.arroba}}
+async function doneReal(){
+  if(!R.res.ficha){
+    swapPanel(pensaHTML(6,'Montando a ficha do canal'),1);
+    if(S===S_MEU_REAL)R.dados.regua=R.res.regua;
+    try{R.res.ficha=await pedeCore('ficha')}catch(e){swapPanel(`<h2>Não deu certo</h2><p class="hint">${esc(e.message)}</p><div class="pop-actions"><span></span><button class="btn go" type="button" id="tentaFicha">Tentar de novo</button></div>`,1);return}
+  }
+  const F=fichaReal(),c=R.res.configuracao||{},v=(R.res.videos&&R.res.videos.videos)||[],ops=(R.res.simbolos&&R.res.simbolos.opcoes)||[];
+  if(S===S_MEU_REAL){swapPanel(`<h2>Régua do canal</h2><p class="hint">${esc(F.nome||'Seu canal')} · pronta para a Anima</p>${lista([lt('Identidade','Paleta, fontes e símbolo'),lt('Fórmula','Título, thumb, duração e postagem'),lt('Edição','Faça o raio-X na Anima nos 3 vídeos indicados')])}<div class="pop-actions"><span></span><button class="btn go" type="button" id="send">Levar a régua para a Anima</button></div>`,1);return}
+  swapPanel(`<h2>POP do canal</h2><p class="hint">Procedimento padrão do ${esc(F.nome||'')}</p>${fold('Dia 0 · Criar o canal',6,lista([it('Conta de marca no YouTube','Crie com o nome '+esc(F.nome||'')+' e o '+esc(F.arroba||''),'guide'),it('Foto de perfil','O símbolo escolhido, 800×800','auto'),it('Banner','2560×1440, com o nome e a linha de apoio','auto'),it('Descrição e palavras-chave','Prontas na etapa Configuração','auto'),it('País, idioma e público','Brasil · português · não infantil','auto'),it('Verificação por telefone','Libera vídeos longos e thumbs','you')]),true)}${fold('Semana 1 · Primeiro vídeo',2,lista([it('Vídeo 1: '+esc((v[0]||{}).titulo||''),'Na Anima, com a ficha do canal','auto'),it('Conferir os fatos antes do roteiro',esc(((v[0]||{}).conferir||[]).join('; ')),'you')]))}<div class="pop-actions"><button class="btn" type="button" id="baixaSim"${ops.length?'':' disabled'}>Baixar o símbolo</button><button class="btn go" type="button" id="send">Levar a ficha para a Anima</button></div><p class="ex">Automático: a Umbra faz. Guiado: passo a passo pronto. Com você: só você pode.</p>`,1);
+}
+function baixaSimbolo(){const ops=(R.res.simbolos&&R.res.simbolos.opcoes)||[],o=ops[R.escolha.simbolo]||ops[0];if(!o)return;const n=(nomeAtual()||{}).arroba||'simbolo',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.svg],{type:'image/svg+xml'}));a.download=n+'-simbolo.svg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* tela "Conectar o seu Claude" */
+function pintaLiga(){const on=conectado();$('liga').classList.toggle('on',on);$('liga').querySelector('span').textContent=on?'Claude conectado':'Conectar o seu Claude'}
+function pintaSeg(){document.querySelectorAll('#c-modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===R.modo))}
+function abreCon(){$('c-acesso').value=cofre.get('umbra_acesso');$('c-chave').value='';$('c-chave').placeholder=cofre.get('umbra_chave')?'Chave guardada · cole outra para trocar':'sk-ant-…';$('c-lembra').checked=!!localStorage.getItem('umbra_chave');$('c-msg').textContent='';pintaSeg();$('con').classList.add('show');setTimeout(()=>$(cofre.get('umbra_acesso')?'c-chave':'c-acesso').focus(),60)}
+const fechaCon=()=>{$('con').classList.remove('show');$('liga').focus()};
+function iniciaCon(){$('liga').addEventListener('click',abreCon);
+$('c-fecha').addEventListener('click',fechaCon);
+$('con').addEventListener('click',e=>{if(e.target===$('con'))fechaCon()});
+$('con').addEventListener('keydown',e=>{if(e.key==='Escape')fechaCon()});
+$('c-modo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.modo=b.dataset.v;localStorage.setItem('umbra_modo',R.modo);pintaSeg()});
+$('c-esquece').addEventListener('click',()=>{cofre.del('umbra_chave');$('c-chave').value='';$('c-chave').placeholder='sk-ant-…';$('c-msg').className='msg ok';$('c-msg').textContent='Chave apagada deste navegador.';pintaLiga()});
+$('conf').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('c-msg'),ac=$('c-acesso').value.trim(),ch=$('c-chave').value.trim()||cofre.get('umbra_chave');
+  m.className='msg';
+  if(!ac)return m.textContent='Cole o acesso da Umbra.';
+  if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(ch))return m.textContent='A chave do Claude começa com sk-ant- e é bem longa. Confira se colou inteira.';
+  m.className='msg ok';m.textContent='Conferindo o acesso…';
+  try{const r=await fetch(CORE_URL+'/arroba?h=',{headers:{'x-umbra-acesso':ac}});
+    if(r.status===401){m.className='msg';return m.textContent='Esse acesso da Umbra não vale ou venceu.'}
+    if(!r.ok)throw 0;
+  }catch(err){m.className='msg';return m.textContent='Não consegui falar com o servidor da Umbra. Tente de novo em instantes.'}
+  localStorage.setItem('umbra_acesso',ac);cofre.set('umbra_chave',ch,$('c-lembra').checked);$('c-chave').value='';
+  m.textContent='Conectado. A chave só é testada de verdade na primeira etapa.';pintaLiga();setTimeout(fechaCon,900);
+});
+pintaLiga()}
+
+let S=S_CRIAR;
+// mode: intro | flow | done
+let cur=0,mode='intro',pulse=0,prevCur=-1,sseq=0,pseq=0,busy=false;
+const $=id=>document.getElementById(id);
+const menos=matchMedia('(prefers-reduced-motion: reduce)').matches,reduce=menos;
+const CURVA='cubic-bezier(.22,1,.36,1)',SAI='cubic-bezier(.55,0,.75,.2)';
+const VEL=1; // ritmo aprovado em 16/12/2026 (normal). Para mudar tudo de uma vez: 1.35 mais calmo, .6 mais rápido
+const wait=ms=>new Promise(r=>setTimeout(r,menos?0:ms*VEL));
+const anima=(el,f,delay,dur,ease,fill)=>el&&el.animate?el.animate(f,{delay:menos?0:delay*VEL,duration:menos?0:dur*VEL,easing:ease,fill}):null;
+const limpa=el=>{if(el&&el.getAnimations)el.getAnimations().forEach(a=>a.cancel())};
+// inn: entra e devolve o controle ao CSS; out: sai e fica escondido até a próxima entrada
+const inn=(el,f,d,dur)=>{limpa(el);return anima(el,f,d,dur,CURVA,'backwards')};
+const out=(el,f,d,dur)=>{limpa(el);return anima(el,f,d,dur,SAI,'forwards')};
+const up=(dy,b=6)=>[{opacity:0,transform:`translateY(${dy}px)`,filter:`blur(${b}px)`},{opacity:1,transform:'none',filter:'blur(0px)'}];
+const down=(dy,b=6)=>[{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:`translateY(${dy}px)`,filter:`blur(${b}px)`}];
+const words=(el,txt)=>{el.innerHTML=txt.split(' ').map(w=>`<span class="w"><span>${esc(w)}</span></span>`).join(' ')};
+const spans=el=>[...el.querySelectorAll('.w>span')];
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)};
+// valores-base da forma; cada etapa muda só o que precisa. cx/cy = enquadramento da câmera, cs = tamanho
+const BASE={amp:.1,freq:1.1,spd:.35,rim:.55,heat:0,band:0,tint:0,wire:0,lay:'none',seed:0,cx:1,cy:-.15,cs:1,coreX:0,coreZ:0,seedX:1,seedY:.55,ecl:1,sunR:1.05,lookX:0,lookY:0,eo:1,scan:0};
+const INTRO={...BASE,amp:.12,freq:1.35,spd:.5,rim:.9,heat:.05,lay:'orbit',cx:0,cy:-.9,cs:.56};
+const DONE={...BASE,amp:.07,freq:1.1,spd:.3,rim:1,ecl:0,sunR:1.07,lookX:.65,lookY:.12,lay:'videos',seed:1.9,cs:.92,coreX:-1.5,coreZ:-2.4,seedX:.7,seedY:.2};
+let target={...INTRO,cs:0,amp:.55,lay:'none'};   // a forma espera a abertura terminar para nascer
+const LOOK=[[0,0],[0,.3],[0,0],[0,-1.3],[1.3,-.2],[0,.2],[1.4,-.6]];
+const ECL=i=>`<svg class="ecl" viewBox="-14 -14 28 28" aria-hidden="true" style="--lx:${LOOK[i][0]}px;--ly:${LOOK[i][1]}px"><circle class="e-anel" r="12.6" pathLength="1" transform="rotate(-90)"/><circle class="e-sol" r="8"/><circle class="e-lua" cx="1.3" cy="-.9" r="7.5"/><g class="e-olhar"><g class="e-olhos${i===0?' scan':''}${i===1?' pensa':''}"><circle cx="-.3" cy="-.2" r="1.1"/><circle cx="3.1" cy="-.2" r="1.1"/></g></g></svg>`;
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1"/></svg>';
+
+/* tela inicial */
+words($('ih'),'Que canal vamos criar?');
+function pintaModo(){
+  const M=MODOS[modo],H=M.h||'Que canal vamos criar?';
+  if($('ih').getAttribute('aria-label')!==H){words($('ih'),H);$('ih').setAttribute('aria-label',H)}
+  I.querySelector('p').textContent=M.p||'Eu estudo os canais que já deram certo e entrego o seu pronto, do nome ao primeiro vídeo.';
+  I.querySelector('.k').textContent=M.k;$('ownq').placeholder=M.ph;S=modo==='meu'?S_MEU:S_CRIAR;if(modo!=='meu')S_CRIAR[0].k=M.etapa;
+  const T=M.info?'div':'button';$('niches').innerHTML=M.niches.map(([a,b,c,d],i)=>`<${T} class="niche${M.info?' info':''}"${M.info?'':' type="button"'} data-i="${i}"><div class="row2"><b>${a}</b><em class="${d}">${c}</em></div><span>${b}</span></${T}>`).join('');
+  $('rota').innerHTML=M.rota.map(x=>`<b${x==='Umbra'?' class="u"':''}>${x}</b>`).join('<i></i>')+`<span>${M.nota}</span>`;
+  document.querySelectorAll('#modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===modo));
+}
+const I=$('intro'),introParts=()=>[I.querySelector('.k'),I.querySelector('p'),$('modo'),...I.querySelectorAll('.niche'),$('own'),$('rota')];
+pintaModo();iniciaCon();
+$('modo').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.m===modo||busy)return;busy=true;
+  const troca=(MODOS[b.dataset.m].h||'')!==(MODOS[modo].h||'');
+  if(troca)spans($('ih')).forEach((s,i)=>out(s,[{transform:'none'},{transform:'translateY(-112%)'}],i*25,260));
+  const vai=[I.querySelector('.k'),...(troca?[I.querySelector('p')]:[]),...I.querySelectorAll('.niche'),$('rota')];
+  vai.forEach((el,i)=>out(el,down(8,4),i*30,220));await wait(260);
+  modo=b.dataset.m;pintaModo();
+  inn(I.querySelector('.k'),up(6,0),0,450);if(troca){spans($('ih')).forEach((s,i)=>inn(s,[{transform:'translateY(112%)'},{transform:'none'}],40+i*45,650));inn(I.querySelector('p'),up(8,4),200,550)}I.querySelectorAll('.niche').forEach((c,i)=>inn(c,up(16,6),60+i*60,600));inn($('rota'),up(6,0),260,500);
+  pulse=1.1;busy=false;
+});
+function revealIntro(d=0){
+  inn(I.querySelector('.k'),up(8,0),d,600);
+  spans($('ih')).forEach((s,i)=>inn(s,[{transform:'translateY(112%)'},{transform:'none'}],d+100+i*55,750));
+  inn(I.querySelector('p'),up(10,4),d+360,600);
+  inn($('modo'),up(10,4),d+430,600);
+  I.querySelectorAll('.niche').forEach((c,i)=>inn(c,up(24,8),d+500+i*70,700));
+  inn($('own'),up(14,4),d+730,600);inn($('rota'),up(6,0),d+800,500);
+}
+async function leaveIntro(){
+  spans($('ih')).forEach((s,i)=>out(s,[{transform:'none'},{transform:'translateY(-112%)'}],i*28,320));
+  introParts().forEach((e,i)=>out(e,down(14),i*25,300));
+  await wait(320);
+}
+function enterFlow(){
+  document.querySelectorAll('#steps .step').forEach((b,i)=>inn(b,[{opacity:0,transform:'translateX(-16px)'},{opacity:1,transform:'none'}],120+i*40,550));
+  inn(document.querySelector('nav .lbl'),up(6,0),100,600);
+  if(!document.body.classList.contains('sem-painel'))inn($('panel'),[{opacity:0,transform:'translateX(48px)',filter:'blur(10px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],120,750);
+  inn(document.querySelector('footer'),up(18,0),260,600);
+}
+async function start(label,entrada){
+  if(busy||mode!=='intro')return;busy=true;
+  real=conectado();zeraR();if(real){Object.assign(R.dados,entrada||{});S=modo==='meu'?S_MEU_REAL:S_REAL;label=''}else if(label)label+=' · conecte o seu Claude para criar de verdade';
+  await leaveIntro();
+  mode='flow';cur=0;prevCur=-1;document.querySelector('nav .lbl').textContent=(S===S_MEU||S===S_MEU_REAL)?'Régua do canal':'Nascimento do canal';if(real)miniReal();else document.querySelector('.mini').innerHTML=S===S_MEU?'<b>Ponto Cego</b>canal existente · exemplo':'<b>Ponto Cego</b>canal em formação · exemplo';$('panel').innerHTML='';$('sh').innerHTML='';
+  document.body.classList.remove('is-intro');
+  render(1);enterFlow();if(label)toast(label);busy=false;
+}
+$('niches').addEventListener('click',e=>{const b=e.target.closest('button.niche');if(b)start(modo==='sorge'&&+b.dataset.i===0?'Protótipo: o exemplo é o canal Ponto Cego':'No protótipo, este caminho também abre o exemplo Ponto Cego',(([a,d])=>({texto:a+': '+d,caminho:modo==='sorge'?'sorge':'original'}))(MODOS[modo].niches[+b.dataset.i]))});
+$('own').addEventListener('submit',e=>{e.preventDefault();const v=$('ownq').value.trim();if(modo==='meu'){if(!v)return toast('Cole o link do seu canal no YouTube');if(!/(^|\/\/)(www\.|m\.)?youtube\.com\/(@[\w.\-]+|channel\/[\w\-]+|c\/[\w\-]+)/i.test(v)&&!/^@[\w.\-]+$/.test(v))return toast('Esse link não é de um canal. Use youtube.com/@seucanal');return start('Protótipo: a leitura mostra o exemplo Ponto Cego',{canal_link:v})}if(!v&&conectado())return toast('Descreva sua ideia de canal ou escolha um nicho');start(v?(modo==='sorge'?'No produto, a Umbra modela este vídeo do Sorge':'No produto, a Umbra parte da sua ideia: '+v.slice(0,36)):'',{texto:v,caminho:modo==='sorge'?'sorge':'original'})});
+async function toIntro(){
+  if(busy)return;busy=true;mode='intro';
+  [...document.querySelectorAll('#steps .step')].forEach((b,i)=>out(b,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-12px)'}],i*25,300));
+  out($('panel'),[{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateX(40px)',filter:'blur(8px)'}],0,380);
+  out(document.querySelector('footer'),down(14,0),0,320);
+  $('ind').style.opacity=0;
+  await wait(340);
+  document.body.classList.add('is-intro');target={...INTRO};pulse=1.2;scrollTo(0,0);
+  revealIntro(120);busy=false;
+}
+
+/* menu de etapas: indicador que desliza, progresso e o check que se desenha */
+function navSteps(){
+  const all=mode==='done';
+  $('steps').innerHTML=S.map((s,i)=>{const done=all||i<cur,on=mode==='flow'&&i===cur,just=done&&(all?i===S.length-1&&prevCur===S.length-1:i===prevCur&&cur>prevCur);
+    return `<button class="step${on?' on':done?' done':''}${just?' just':''}" type="button" data-i="${i}" aria-current="${on?'step':'false'}"><i>${on?ECL(i):done?CHECK:i+1}</i>${s.n}</button>`}).join('');
+  $('prog').style.transform=`scaleX(${all?1:(cur+1)/S.length})`;
+  moveInd();
+}
+function moveInd(){
+  const b=document.querySelector('#steps .step.on'),d=$('ind');
+  if(!b){d.style.opacity=0;return}
+  const first=d.style.opacity!=='1';if(first)d.style.transition='none';
+  d.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;d.style.width=b.offsetWidth+'px';d.style.height=b.offsetHeight+'px';
+  if(first){void d.offsetWidth;d.style.transition=''}
+  d.style.opacity=1;
+  if(innerWidth<=820)b.scrollIntoView({inline:'center',block:'nearest',behavior:menos?'auto':'smooth'});
+}
+addEventListener('resize',()=>{if(mode==='flow')moveInd()});
+
+/* título do centro: as palavras saem por cima e as novas sobem pela máscara */
+async function swapSay(k,h,p,dir){
+  const my=++sseq,old=spans($('sh'));
+  if(old.length&&!menos){
+    old.forEach((s,i)=>out(s,[{transform:'none'},{transform:`translateY(${dir>0?-112:112}%)`}],i*12,210));
+    out($('sk'),[{opacity:1},{opacity:0}],0,160);out($('sp'),down(dir>0?-8:8,4),0,180);
+    await wait(230);if(my!==sseq)return;
+  }
+  $('sk').textContent=k;$('sp').textContent=p;words($('sh'),h);
+  inn($('sk'),up(6,0),20,400);
+  spans($('sh')).forEach((s,i)=>inn(s,[{transform:`translateY(${dir>0?112:-112}%)`},{transform:'none'}],40+i*32,650));
+  inn($('sp'),up(10,4),180+Math.min(spans($('sh')).length*32,260),550);
+}
+/* painel: o conteúdo antigo some desfocando e o novo entra item a item */
+async function swapPanel(html,dir){
+  const P=$('panel'),my=++pseq;
+  if(P.childElementCount&&!menos){
+    const a=P.animate(down(-dir*12,6),{duration:180*VEL,easing:SAI,fill:'forwards'});
+    await a.finished.catch(()=>{});a.cancel();if(my!==pseq)return;
+  }
+  P.innerHTML=html;P.scrollTop=0;
+  [...P.querySelectorAll(':scope>*:not(ul):not(.idn),:scope>ul>.it,.idn>*')].forEach((el,i)=>inn(el,up(dir*16,6),20+Math.min(i*28,380),520));
+}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nome!==undefined){R.escolha.nome=+b.dataset.nome;R.dados.nome=nomeAtual();swapPanel(corpoReal(cur),1);miniReal();return}
+  if(b.dataset.sim!==undefined){R.escolha.simbolo=+b.dataset.sim;swapPanel(corpoReal(cur),1);return}
+  if(b.id==='tenta'){R.erro=null;swapPanel(corpoReal(cur),1);return}
+  if(b.id==='abreCon'){abreCon();return}
+  if(b.id==='tentaFicha'){doneReal();return}
+  if(b.id==='baixaSim'){baixaSimbolo();return}
+  if(b.id==='copDesc'){copia((R.res.configuracao||{}).descricao||'').then(ok=>toast(ok?'Descrição copiada':'Não deu para copiar'));return}
+  if(b.classList.contains('fold-b')){const F=b.parentElement,abre=!F.classList.contains('open');F.classList.toggle('open',abre);b.setAttribute('aria-expanded',abre);
+    if(abre)[...F.querySelectorAll('.fold-c .it,.fold-in>*')].forEach((el,i)=>inn(el,up(10,4),80+i*40,460));return}
+  if(b.id==='toAnima'||b.id==='send'){levar();return}
+  if(b.id==='recopiar'){copia(JSON.stringify(fichaAtual(),null,2)).then(ok=>toast(ok?'Ficha copiada':'Não deu para copiar: use "Ver a ficha"'));return}
+  const m={pdf:'No produto, isto baixa o POP em PDF'}[b.id];if(m)toast(m)});
+
+function render(dir=1){
+  navSteps();const s=S[cur];
+  swapSay(s.k,s.h,s.p,dir);
+  const corpo=s.body();document.body.classList.toggle('sem-painel',!corpo);swapPanel(corpo,dir);
+  $('prev').textContent=cur===0?'Início':'Voltar';$('next').textContent=cur===S.length-1?(S===S_MEU?'Fechar a régua':'Gerar o POP'):'Aprovar e seguir';
+  target={...BASE,...s.m};pulse=1;
+}
+const podeIr=i=>!real||mode==='done'||i<=cur||[...Array(i).keys()].every(pronta);
+function go(i){if(busy||i<0||i>=S.length)return;if(!podeIr(i))return toast(R.gerando>=0?'Espere a Umbra terminar esta etapa':'Aprove as etapas na ordem');if(real&&S===S_REAL&&cur===3&&i>3&&!nomeAtual())return toast('Escolha um nome com o @ livre antes de seguir');const dir=mode==='done'?-1:(Math.sign(i-cur)||1);prevCur=mode==='done'?-1:cur;mode='flow';cur=i;render(dir)}
+function renderDone(){
+  prevCur=cur;mode='done';document.body.classList.remove('sem-painel');navSteps();
+  if(real){const n=nomeAtual(),meu=S===S_MEU_REAL;swapSay(meu?'Régua pronta':'POP pronto · 7 de 7 etapas aprovadas',meu?'A régua do seu canal está pronta':(n?n.nome:'O canal')+' nasceu',meu?'A Anima passa a editar cada vídeo novo com a cara do seu canal.':'Do dia 0 ao primeiro vídeo. Daqui em diante, a esteira assume.',1);doneReal();$('prev').textContent='Voltar às etapas';$('next').textContent=meu?'Ler outro canal':'Criar outro canal';target={...DONE};pulse=1.5;return}
+  if(S===S_MEU){swapSay('Régua pronta · 4 de 4 etapas aprovadas','A régua do seu canal está pronta','A Anima passa a editar cada vídeo novo com a cara do seu canal.',1);swapPanel(DONE_MEU(),1);$('prev').textContent='Voltar às etapas';$('next').textContent='Ler outro canal';target={...DONE};pulse=1.5;return}
+  swapSay('POP pronto · 7 de 7 etapas aprovadas','Ponto Cego nasceu','Tudo o que o canal precisa, do dia 0 ao 10º vídeo, numa lista só. Daqui em diante, a esteira assume.',1);
+  swapPanel(`<h2>POP do canal</h2><p class="hint">Procedimento padrão do Ponto Cego</p>${POP.map(([ph,items],i)=>fold(ph,items.length,`<ul class="list">${items.map(([a,b,t])=>it(a,b,t)).join('')}</ul>`,i===0)).join('')}<div class="pop-actions"><button class="btn" type="button" id="pdf">Baixar em PDF</button><button class="btn go" type="button" id="send">Levar a ficha para a Anima</button></div><p class="ex">Automático: a Umbra faz. Guiado: passo a passo pronto. Com você: só você pode.</p>`,1);
+  $('prev').textContent='Voltar às etapas';$('next').textContent='Criar outro canal';
+  target={...DONE};pulse=1.5;
+}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b&&!(mode==='flow'&&+b.dataset.i===cur))go(+b.dataset.i)});
+$('next').addEventListener('click',()=>{if(busy)return;if(mode==='done')return toIntro();if(cur<S.length-1)go(cur+1);else if(podeIr(S.length))renderDone();else toast('Espere a Umbra terminar esta etapa')});
+$('prev').addEventListener('click',()=>{if(busy)return;if(mode==='done')return go(S.length-1);if(cur>0)go(cur-1);else toIntro()});
+$('ask').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;if(real&&mode==='flow'){if(R.gerando>=0)return toast('Espere a Umbra terminar esta etapa');refaz(cur,v);$('q').value='';return}toast('No produto, a Umbra refaz esta etapa com: '+v.slice(0,40));$('q').value='';pulse=1});
+document.addEventListener('keydown',e=>{if(mode!=='flow'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){if(cur<S.length-1)go(cur+1);else if(podeIr(S.length))renderDone()}if(e.key==='ArrowLeft'&&cur>0)go(cur-1)});
+
+
+/* abertura da marca (mesma sequência da landing): mostrador → anel → sol → eclipse → olhos → nome.
+   Sai abrindo um círculo, e o eclipse dá lugar à forma 3D, que nasce no mesmo ponto. */
+let comecou=false;
+function comecar(){if(comecou)return;comecou=true;target={...INTRO};pulse=1.3;revealIntro(260)}
+{
+const html=document.documentElement,abre=$('abre');
+if(!html.classList.contains('abrindo')){abre.remove();comecar()}
+else{
+  const A=s=>abre.querySelector(s),AA=s=>[...abre.querySelectorAll(s)],MEIO='cubic-bezier(.65,0,.35,1)';
+  const OV=.8*VEL,an=(el,f,ini,dur,ease=CURVA)=>el.animate(f,{delay:ini*OV,duration:dur*OV,easing:ease,fill:'both'});
+  A('.mostrador').innerHTML=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?96:93,r2=99;
+    return `<line x1="${(r1*Math.sin(a)).toFixed(2)}" y1="${(-r1*Math.cos(a)).toFixed(2)}" x2="${(r2*Math.sin(a)).toFixed(2)}" y2="${(-r2*Math.cos(a)).toFixed(2)}"${i%5?' opacity=".5"':''}/>`}).join('');
+  const L=A('.letras');L.innerHTML=[...L.textContent].map(c=>'<b>'+c+'</b>').join('');
+  an(A('.mostrador'),[{opacity:0,transform:'rotate(-24deg)'},{opacity:.75,transform:'rotate(0deg)'}],0,800);
+  an(A('.guia'),[{opacity:0},{opacity:1}],60,420);
+  an(A('.ponta'),[{opacity:0},{opacity:1}],150,240);
+  an(A('.giro'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],360,780,MEIO);
+  an(A('.anel'),[{strokeDashoffset:1},{strokeDashoffset:0}],360,780,MEIO);
+  an(A('.ponta'),[{opacity:1},{opacity:0}],1120,160,'linear');
+  an(A('.sol'),[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],1180,520);
+  an(A('.anel'),[{opacity:1},{opacity:0}],1560,280,'linear');
+  an(A('.guia'),[{opacity:1},{opacity:0}],1480,360,'linear');
+  an(A('.mostrador'),[{opacity:.75,transform:'rotate(0deg)'},{opacity:0,transform:'rotate(8deg)'}],1720,620,'ease-in');
+  an(A('.lua'),[{transform:'translateX(190px)'},{transform:'translateX(0)'}],1580,700,MEIO);
+  an(A('.reflexo'),[{opacity:0,strokeDashoffset:-.3},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0,strokeDashoffset:-.97}],2200,900,'cubic-bezier(.45,0,.2,1)');
+  AA('.olho').forEach((o,i)=>an(o,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],2350+i*90,300));
+  AA('.letras b').forEach((b,i)=>an(b,[{transform:'translateY(110%)'},{transform:'translateY(0)'}],2520+i*45,620));
+  an(A('.nome i'),[{opacity:0,transform:'translateY(-.7em)'},{opacity:1,transform:'translateY(0)'}],2950,420,'cubic-bezier(.34,1.56,.64,1)');
+  an(A('.sub2'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],3100,480);
+  let saindo=false;
+  function sai(rapido){if(saindo)return;saindo=true;comecar();
+    const r=A('svg').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40,dur=(rapido?420:900)*OV,i0=performance.now();
+    an(A('svg'),[{transform:'scale(1)',opacity:1},{transform:'scale(.6)',opacity:0}],0,dur*.8);
+    an(A('.nome'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px)'}],0,dur*.5,SAI);an(A('.sub2'),[{opacity:1},{opacity:0}],0,dur*.4,'linear');
+    const passo=t=>{const p=Math.min(1,(t-i0)/dur),e=1-Math.pow(1-p,3),R=e*max,m=`radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R+1.5}px)`;
+      abre.style.webkitMaskImage=m;abre.style.maskImage=m;if(p<1)requestAnimationFrame(passo);else{abre.remove();html.classList.remove('abrindo')}};
+    requestAnimationFrame(passo);
+    setTimeout(()=>{if(abre.isConnected){abre.remove();html.classList.remove('abrindo')}},dur+600)}
+  const fim=setTimeout(()=>sai(false),3900*OV);
+  const pular=()=>{clearTimeout(fim);sai(true)};
+  A('.pula').addEventListener('click',pular);
+  ['keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,pular,{once:true,passive:true}));
+}
+}
+if(!window.THREE){$('fb').style.display='grid'}else{
+const host=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,7.2);
+const noise=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 perm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=m289(i);vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=nm.x;p1*=nm.y;p2*=nm.z;p3*=nm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+const U=()=>({uT:{value:0},uAmp:{value:.1},uFreq:{value:1.1},uRim:{value:.6},uHeat:{value:0},uBand:{value:0},uTint:{value:0},uSun:{value:new THREE.Vector2(-.83,-.55)},uRed:{value:new THREE.Color('#ff2a3d')}});
+const vs=noise+`uniform float uT,uAmp,uFreq;varying vec3 vN,vV;varying float vD;
+void main(){vec3 n=normal;float d=(snoise(n*uFreq+uT*.22)+.35*snoise(n*uFreq*2.3-uT*.17))*uAmp;vec3 p=position+n*d;
+vec3 t=normalize(cross(n,vec3(0.,1.,.01)));vec3 b=cross(n,t);float e=.02;
+vec3 pt=position+t*e;pt+=normalize(pt)*(snoise(normalize(pt)*uFreq+uT*.22)+.35*snoise(normalize(pt)*uFreq*2.3-uT*.17))*uAmp;
+vec3 pb=position+b*e;pb+=normalize(pb)*(snoise(normalize(pb)*uFreq+uT*.22)+.35*snoise(normalize(pb)*uFreq*2.3-uT*.17))*uAmp;
+vec3 nn=normalize(cross(pt-p,pb-p));if(dot(nn,n)<0.)nn=-nn;
+vD=d;vec4 mv=modelViewMatrix*vec4(p,1.);vV=-mv.xyz;vN=normalize(normalMatrix*nn);gl_Position=projectionMatrix*mv;}`;
+const fs=`uniform float uRim,uHeat,uBand,uTint,uAmp,uT;uniform vec3 uRed;uniform vec2 uSun;varying vec3 vN,vV;varying float vD;
+void main(){vec3 n=normalize(vN),v=normalize(vV);float f=pow(1.-max(dot(n,v),0.),3.2);
+vec3 L=normalize(vec3(-.4,.8,.5));float di=max(dot(n,L),0.);float sp=pow(max(dot(reflect(-L,n),v),0.),30.);
+vec3 rimC=mix(uRed,vec3(.95,.76,.31),uTint);
+vec3 c=mix(vec3(.02,.016,.03),vec3(.012,.03,.055),uTint)+mix(vec3(.055,.046,.075),vec3(.04,.08,.13),uTint)*di;c+=vec3(.92,.89,.96)*sp*.14;
+float side=smoothstep(-.15,.85,dot(normalize(n.xy+vec2(1e-4)),uSun));c=mix(c,rimC,clamp(f*uRim*(.18+.82*side),0.,1.));c=mix(c,rimC*.55,uHeat*smoothstep(.04,.22,vD));
+float h=vD/max(uAmp,.04)*2.6+uT*.2;float g=fwidth(h);float ln=1.-smoothstep(0.,g*1.3,.5-abs(fract(h)-.5));c=mix(c,rimC,ln*uBand*.8);gl_FragColor=vec4(c,1.);}`;
+const mk=(r,det)=>new THREE.Mesh(new THREE.IcosahedronGeometry(r,det),new THREE.ShaderMaterial({uniforms:U(),vertexShader:vs,fragmentShader:fs,extensions:{derivatives:true}}));
+const core=mk(1.35,innerWidth<820?28:42),seed=mk(.36,16);seed.position.set(1,.55,.5);seed.scale.setScalar(.001);
+const world=new THREE.Group();scene.add(world);world.add(core,seed);
+const N=BIBLIOTECA,sat=[];const pg=new THREE.SphereGeometry(.03,12,12),TL=18,PASSO=.022;let trailOp=0;
+for(let i=0;i<N;i++){const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:'#ece6f3',transparent:true,opacity:0}));m.userData={a:i/N*Math.PI*2,t:(i%3-1)*.45,r:2.25+(i%4)*.18,s:.25+(i%5)*.05};world.add(m);sat.push(m);
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TL*3),3));tg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(TL*3),3));
+  m.userData.trail=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));world.add(m.userData.trail)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.45,.004,6,180),new THREE.MeshBasicMaterial({color:'#ece6f3',transparent:true,opacity:.12}));ring.rotation.x=1.25;world.add(ring);
+const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),new THREE.MeshBasicMaterial({color:'#ece6f3',wireframe:true,transparent:true,opacity:0,depthWrite:false}));world.add(wire);
+const C_RED=new THREE.Color('#ff2a3d'),C_INK=new THREE.Color('#ece6f3');let ringOp=0;
+// o sol: disco vermelho no plano do centro da lua; a lua cobre o miolo e só a meia-lua aparece, como no logo
+const sunMat=new THREE.ShaderMaterial({uniforms:{uTint:{value:0}},vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uTint;varying vec2 vU;void main(){float r=length(vU-vec2(-.08,-.08));vec3 a=mix(vec3(1.,.42,.47),vec3(1.,.86,.5),uTint),b=mix(vec3(1.,.165,.24),vec3(.95,.76,.31),uTint),e=mix(vec3(.78,.08,.16),vec3(.75,.52,.12),uTint);vec3 c=mix(a,b,smoothstep(0.,.6,r));c=mix(c,e,smoothstep(.6,1.1,r));gl_FragColor=vec4(c,1.);}`});
+const sun=new THREE.Mesh(new THREE.CircleGeometry(1,160),sunMat);world.add(sun);
+// os olhos do logo, na frente da lua; o grupo gira para eles olharem
+const R=1.35,eyePivot=new THREE.Group();world.add(eyePivot);
+const eyeGeo=new THREE.SphereGeometry(1,24,16),eyeMat=new THREE.MeshBasicMaterial({color:'#ff2a3d',depthTest:false});
+const EYES=[[-.15,-.06],[.19,-.06]].map(([x,y])=>{const d=new THREE.Vector3(x,y,Math.sqrt(1-x*x-y*y)).normalize(),m=new THREE.Mesh(eyeGeo,eyeMat);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);m.userData.d=d;m.renderOrder=5;eyePivot.add(m);return m});
+let blink=0,nextBlink=2.5;
+// poeira: pontos finos que flutuam devagar em volta da forma
+const DN=innerWidth<820?180:360,dp=new Float32Array(DN*3);
+for(let i=0;i<DN;i++){const r=2.6+Math.random()*5,u=Math.random()*2-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u);dp.set([r*q*Math.cos(a),r*u*.7,r*q*Math.sin(a)-1.5],i*3)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#ece6f3',size:.022,transparent:true,opacity:0,depthWrite:false}));scene.add(dust);
+const st={...target};let t=0,mx=0,my=0,camX=0,wide=true;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';camera.aspect=w/h;
+  wide=w>820;camX=wide?(w>1080?.55:.45):0;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(host);size();
+let last=performance.now();
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;const k=1-Math.pow(.02,dt/VEL);
+  for(const key in st)if(typeof target[key]==='number')st[key]+=(target[key]-st[key])*k;
+  t+=dt*(reduce?.05:st.spd);
+  if(reduce)pulse=0;else pulse*=Math.pow(.12,dt/VEL);
+  camera.position.x=camX*st.cx;camera.position.y=wide?st.cy:st.cy*.35;
+  for(const o of [core,seed]){const u=o.material.uniforms;u.uT.value=t*(o===seed?1.6:1)+pulse*.6;u.uAmp.value=o===seed?.12:st.amp+pulse*.13;u.uFreq.value=st.freq;u.uRim.value=st.rim+pulse*.25;u.uHeat.value=st.heat+pulse*.15;u.uBand.value=o===seed?0:st.band;u.uTint.value=o===seed?1:st.tint}
+  core.rotation.y+=dt*(reduce?0:.08+pulse*.5);core.rotation.x+=(my*.35-core.rotation.x)*k;core.rotation.z+=(-mx*.25-core.rotation.z)*k;
+  world.scale.setScalar(Math.max(.001,st.cs));core.scale.setScalar(1+Math.min(st.seed,1)*.04*Math.sin(t*2)+pulse*.03);
+  dust.rotation.y+=dt*(reduce?0:.012);dust.rotation.x+=(my*.06-dust.rotation.x)*k;dust.material.opacity=.32*Math.min(1,st.cs);
+  seed.scale.setScalar(Math.max(.001,st.seed));seed.position.x=st.seedX;seed.position.y=st.seedY+Math.sin(t*1.3)*.08*Math.min(st.seed,1);core.position.set(st.coreX,0,st.coreZ);wire.position.copy(core.position);
+  // eclipse: o sol fica atrás, um pouco à esquerda e abaixo (como no logo); ecl=0 centraliza e fecha o anel
+  sun.position.set(core.position.x-.15*R*st.ecl,core.position.y-.1*R*st.ecl,core.position.z-.02);sun.scale.setScalar(R*st.sunR*core.scale.x);sunMat.uniforms.uTint.value=st.tint;
+  // olhos: abrem, piscam e olham para onde a etapa pede, com um pouco do mouse
+  nextBlink-=dt;if(nextBlink<0){blink=1;nextBlink=2.5+Math.random()*4}blink=Math.max(0,blink-dt*7);
+  const bl=reduce?1:1-Math.sin(blink*Math.PI),yaw=st.lookX+st.scan*Math.sin(t*1.1)*.45+mx*.5,pitch=st.lookY-my*.4;
+  eyePivot.position.copy(core.position);eyePivot.rotation.y+=(yaw-eyePivot.rotation.y)*k;eyePivot.rotation.x+=(-pitch-eyePivot.rotation.x)*k;
+  const er=R*(1+st.amp*.6)*core.scale.x+.02,es=.082*Math.max(.001,st.eo*bl);
+  EYES.forEach(e=>{e.position.copy(e.userData.d).multiplyScalar(er);e.scale.set(.082,es,.03)});
+  // pontos: cada etapa arruma os mesmos 15 pontos de um jeito (canais, nomes, vídeos) ou puxa todos para dentro
+  const lay=target.lay||'none',sy=seed.position.y,sr=.5+.32*st.seed,kk=1-Math.pow(.03,dt);
+  sat.forEach((m,i)=>{const d=m.userData;d.a+=dt*(reduce?0:d.s);let x=0,y=0,z=0,op=0,s=.6,red=false;
+    if(lay==='orbit'){x=Math.cos(d.a)*d.r;y=Math.sin(d.a)*d.r*.35+d.t;z=Math.sin(d.a)*d.r*.6;op=.35+.65*(z+1.7)/3.4;s=i===1?1.4:1;red=i===1}
+    else if(lay==='names'&&i<5){const sl=[0,-1,1,-2,2][i];x=sl*.62;y=1.6-Math.abs(sl)*.16+Math.sin(t*1.2+i)*.05;z=.35;op=i===0?1:.55;s=i===0?2.6:1.6;red=i===0}
+    else if(lay==='videos'&&i<10){const a=i/10*Math.PI*2+t*.35;x=seed.position.x+Math.cos(a)*sr;y=sy+Math.sin(a)*sr*.35;z=seed.position.z+Math.sin(a)*sr;op=.9;s=1.2}
+    m.position.x+=(x-m.position.x)*kk;m.position.y+=(y-m.position.y)*kk;m.position.z+=(z-m.position.z)*kk;
+    m.material.opacity+=(op-m.material.opacity)*kk;m.scale.setScalar(m.scale.x+(s-m.scale.x)*kk);
+    m.material.color.copy(red?C_RED:C_INK);m.visible=m.material.opacity>.02;
+    // rastro: só na órbita; segue o caminho da órbita atrás do ponto e some nas outras arrumações
+    const tr=d.trail,on=trailOp>.01&&m.visible;tr.visible=on;if(on){const P=tr.geometry.attributes.position.array,Cc=tr.geometry.attributes.color.array,base=red?C_RED:C_INK,dz=(m.position.z+1.7)/3.4,ox=m.position.x-Math.cos(d.a)*d.r,oy=m.position.y-(Math.sin(d.a)*d.r*.35+d.t),oz=m.position.z-Math.sin(d.a)*d.r*.6;
+      for(let k=0;k<TL;k++){const a=d.a-k*PASSO,f=Math.pow(1-k/TL,1.7)*(.2+.5*dz)*trailOp;P[k*3]=Math.cos(a)*d.r+ox;P[k*3+1]=Math.sin(a)*d.r*.35+d.t+oy;P[k*3+2]=Math.sin(a)*d.r*.6+oz;Cc[k*3]=base.r*f;Cc[k*3+1]=base.g*f;Cc[k*3+2]=base.b*f}
+      tr.geometry.attributes.position.needsUpdate=true;tr.geometry.attributes.color.needsUpdate=true}});
+  ringOp+=((lay==='orbit'?.12:0)-ringOp)*kk;trailOp+=((lay==='orbit'?1:0)-trailOp)*kk;ring.material.opacity=ringOp;ring.visible=ringOp>.005;
+  wire.material.opacity=.14*st.wire;wire.visible=st.wire>.01;wire.rotation.y-=dt*(reduce?0:.05);wire.rotation.x=.3+Math.sin(t*.3)*.1;
+  renderer.render(scene,camera);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
