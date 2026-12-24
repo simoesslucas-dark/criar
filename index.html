@@ -438,7 +438,7 @@ const nomeAtual=()=>{const r=R.res.nomes&&R.res.nomes.ranking;return r&&r[R.esco
 
 /* etapas reais: quais pedidos ao Core cada uma faz e como mostra o resultado */
 const ETAPAS_CRIAR=[
- {pede:['entrada','referencias'],body:()=>{const r=R.res.referencias,e=R.res.entrada||{};return `<h2>O que já deu certo</h2><p class="hint">Da biblioteca da Umbra, sem citar canais</p>${lista([lt(r.resumo,'',' pick'),lt('Espaço livre',r.espaco_livre)])}${(e.duvidas||[]).length?fold('Antes de seguir',e.duvidas.length,lista(e.duvidas.map(d=>lt(d,'Responda no campo de ajuste, embaixo'))),true):''}`}},
+ {pede:['entrada','referencias'],body:()=>{const r=R.res.referencias,e=R.res.entrada||{};return `<h2>O que já deu certo</h2><p class="hint">Da biblioteca da Umbra, sem citar canais</p>${lista([lt(r.resumo,'',' pick'),lt('Espaço livre',r.espaco_livre)])}${(e.duvidas||[]).length?fold('Antes de seguir',e.duvidas.length,lista(e.duvidas.map(d=>lt(d,'Responda no campo de ajuste, embaixo'))),true):''}${(e.respostas||[]).length?fold('Suas respostas',e.respostas.length,lista(e.respostas.map(x=>lt(x.resposta,(x.perguntas||[]).join(' · '))))):''}`}},
  {pede:['padroes'],body:()=>{const r=R.res.padroes,v=(r.padroes||[]).filter(p=>p.vale);return `<h2>Padrões para este canal</h2><p class="hint">O diferencial</p>${lista([lt(r.diferencial,'',' pick')])}${fold('Mostrar os padrões que valem',v.length,lista(v.map(p=>lt(p.como,''))))}`}},
  {pede:['conceito'],body:()=>{const c=R.res.conceito,t=c.thumb||{},ri=c.ritmo||{},temas=c.temas||[];return `<h2>Conceito</h2><p class="hint">A promessa</p>${lista([lt(c.promessa,'',' pick')])}${fold('Mostrar o conceito completo',6,lista([lt('Ponto de vista',c.ponto_de_vista),lt('Fórmula de título',`${c.formula_titulo||''} · ex.: ${c.exemplo_titulo||''}`),lt('Thumb',`${t.regra||''} Elemento fixo: ${t.elemento_fixo||''}`),lt('Linha de apoio',c.linha_de_apoio),lt('Ritmo',`${ri.duracao||''} · ${ri.dias||''}`),lt('Além do vídeo',c.alem_do_video)]))}${fold('Ver os temas',temas.length,lista(temas.map(x=>`<li class="it"><b>${esc(x.tema)}</b><span>${esc(x.fato||'')}</span>${x.conferir?`<em>Conferir: ${esc(x.conferir)}</em>`:''}</li>`)))}`}},
  {pede:['nomes'],body:()=>{const r=R.res.nomes,rk=r.ranking||[];if(!rk.length)return `<h2>Nome e @</h2><p class="hint">Nenhum nome livre desta vez</p>${lista([lt('Todos os @ propostos já existem no YouTube','Peça um ajuste embaixo, por exemplo "nomes de duas palavras"')])}`;
@@ -476,7 +476,9 @@ async function gera(i,ajuste){
   if(mode==='flow'&&cur===i&&real)swapPanel(corpoReal(i),1);
 }
 const erroAcesso=()=>`<h2>Seu acesso venceu</h2><p class="hint">Seu acesso venceu. Entre de novo com o Google.</p><div class="pop-actions"><span></span><button class="btn go" type="button" id="reentra">Entrar de novo</button></div>`;
-const pensaHTML=(i,t)=>`<div class="pensa">${ECL(Math.min(i,6))}<b>${t||'A Umbra está pensando'}</b><span>Cada etapa leva de 20 segundos a 2 minutos. Pode deixar a página aberta.</span></div>`;
+// tempo mostrado por etapa: o Conceito (30 temas) é a maior e passa de 2 minutos
+const TEMPO_ETAPA={2:'Esta é a etapa maior: leva de 2 a 5 minutos.'};
+const pensaHTML=(i,t)=>`<div class="pensa">${ECL(Math.min(i,6))}<b>${t||'A Umbra está pensando'}</b><span>${(S!==S_MEU_REAL&&TEMPO_ETAPA[i])||'Cada etapa leva de 20 segundos a 2 minutos.'} Pode deixar a página aberta.</span></div>`;
 function corpoReal(i){
   if(R.erro&&R.erro.i===i)return R.erro.acesso?erroAcesso():`<h2>Não deu certo</h2><p class="hint">${esc(R.erro.msg)}</p><div class="pop-actions">${R.erro.conectar?'<button class="btn" type="button" id="abreCon">Conectar o seu Claude</button>':'<span></span>'}<button class="btn go" type="button" id="tenta">Tentar de novo</button></div>`;
   if(!pronta(i)){if(R.gerando<0)setTimeout(()=>gera(i),0);return pensaHTML(i)}
@@ -484,6 +486,11 @@ function corpoReal(i){
 }
 function refaz(i,ajuste){
   const E=etapasReais();
+  // resposta às perguntas de "Antes de seguir": entra no pedido do canal (vai para todas as etapas seguintes) e as perguntas saem da tela
+  const en=R.res.entrada;
+  if(E===ETAPAS_CRIAR&&i===0&&en&&(en.duvidas||[]).length){
+    en.respostas=[...(en.respostas||[]),{perguntas:en.duvidas,resposta:ajuste}];en.duvidas=[];R.dados.entrada=en;
+  }
   for(let j=i;j<E.length;j++)E[j].pede.forEach(k=>{if(!(ajuste&&k==='entrada')){delete R.res[k];if(k!=='nomes')delete R.dados[k]}});
   delete R.res.ficha;delete R.dados.ficha;
   swapPanel(pensaHTML(i,'Refazendo com o seu pedido'),1);gera(i,ajuste);navSteps();
