@@ -99,6 +99,19 @@ nav,aside,footer,.center{transition:opacity .6s ease}
 .intro .own{display:flex;gap:8px;max-width:860px;width:100%;margin-top:10px}
 .intro .own input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:15px var(--sans);padding:0 14px;min-height:44px}
 .intro .own input::placeholder{color:var(--muted)}
+.intro .own.dois{flex-wrap:wrap}.intro .own.dois #ownd{flex:1 1 100%;order:3}
+.intro .own input[hidden]{display:none}
+.own-msg{min-height:0;margin:8px 0 0;font-size:13.5px;color:#ffb3ba;max-width:860px}.own-msg:empty{display:none}
+.refc-c .cab{display:flex;gap:12px;align-items:center;margin:12px 0 4px}
+.refc-c .cab img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--bg);flex:none}
+.refc-c .cab b{display:block;font:500 17px var(--sans);color:var(--ink)}
+.refc-c .cab span{font-size:13.5px;color:var(--muted)}
+.refc-c .av{font-size:13.5px;color:#ffd7a8;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(255,170,60,.08)}
+.refc-c .lb{font-size:13px;color:var(--muted);margin:14px 0 0}
+.refc-c ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.refc-c li{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:13.5px;color:var(--ink)}
+.refc-c li img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bg)}
+.refc-c li small{display:block;color:var(--muted)}
 .intro small{display:block;margin-top:12px;font-size:12.5px;color:var(--muted)}
 .modo{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:99px;margin:0 0 14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .modo button{border:0;background:transparent;color:var(--muted);font:500 14px var(--sans);padding:8px 16px;border-radius:99px;min-height:38px;cursor:pointer;transition:color .3s cubic-bezier(.22,1,.36,1),background .35s cubic-bezier(.22,1,.36,1)}
@@ -287,16 +300,17 @@ body.sem-painel aside{opacity:0;transform:translateX(36px);pointer-events:none}
   <div class="k">Umbra Core · modelar um nicho do Sorge</div>
   <h1 id="ih" aria-label="Que canal vamos criar?">Que canal vamos criar?</h1>
   <p>Eu estudo os canais que já deram certo e entrego o seu pronto, do nome ao primeiro vídeo.</p>
-  <div class="modo" id="modo" role="group" aria-label="Como começar"><button type="button" data-m="sorge" aria-pressed="true">Modelar do Sorge</button><button type="button" data-m="orig" aria-pressed="false">Ideia original</button><button type="button" data-m="meu" aria-pressed="false" aria-disabled="true" class="breve">Meu canal <small>em breve</small></button></div>
+  <div class="modo" id="modo" role="group" aria-label="Como começar"><button type="button" data-m="sorge" aria-pressed="true">Modelar do Sorge</button><button type="button" data-m="orig" aria-pressed="false">Ideia original</button><button type="button" data-m="modelo" aria-pressed="false">Modelar um canal</button><button type="button" data-m="meu" aria-pressed="false" aria-disabled="true" class="breve">Meu canal <small>em breve</small></button></div>
   <div class="niches" id="niches"></div>
-  <form class="own" id="own"><input id="ownq" type="text" placeholder="Cole o nicho ou o link de um vídeo de referência" aria-label="Descrever o canal"><button class="btn" type="submit">Começar</button></form>
+  <form class="own" id="own"><input id="ownq" type="text" placeholder="Cole o nicho ou o link de um vídeo de referência" aria-label="Descrever o canal"><button class="btn" type="submit" id="ownb">Começar</button><input id="ownd" type="text" placeholder="O que você quer diferente? Idioma, público, tema (opcional)" aria-label="O que você quer diferente da referência" hidden></form>
+  <p class="own-msg" id="ownm" role="status"></p>
   <div class="rota" id="rota"></div>
 </section>
 <div class="app">
   <div id="stage" aria-hidden="true"><div class="fallback" id="fb"><svg viewBox="0 0 200 200" width="220" height="220"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/></svg></div></div>
   <header>
     <div class="brand"><svg viewBox="0 0 200 200" width="24" height="24" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="7" fill="#ff2a3d"/><circle cx="130" cy="98" r="7" fill="#ff2a3d"/></svg>Umbra<span style="color:var(--red)">.</span></div>
-    <div class="tools" role="navigation" aria-label="Ferramentas da Umbra"><a href="/criar/" aria-current="page">Umbra Core</a><a href="/sorge/">Sorge</a><a href="/minos/">Minos</a><a href="/cerebi/">Cerebi</a></div>
+    <div class="tools" role="navigation" aria-label="Ferramentas da Umbra"><a href="/criar/" aria-current="page">Umbra Core</a><a href="/sorge/">Sorge</a><a href="/anima/">Anima</a><a href="/minos/">Minos</a><a href="/cerebi/">Cerebi</a></div>
     <button class="liga" id="liga" type="button"><i></i><span>Conectar o seu Claude</span></button>
   </header>
   <nav aria-label="Passo a passo do canal">
@@ -336,6 +350,15 @@ body.sem-painel aside{opacity:0;transform:translateX(36px);pointer-events:none}
   </form>
 </div>
 
+<div class="con" id="refc" role="dialog" aria-modal="true" aria-labelledby="refc-t">
+  <div class="con-box">
+    <h2 id="refc-t">É este o canal?</h2>
+    <div class="refc-c" id="refc-c"></div>
+    <p class="nota">A Umbra lê só dados públicos do canal: títulos, durações, views e datas. O canal novo segue a fórmula dele, com nome, símbolo, cores e temas próprios.</p>
+    <div class="acts"><button class="btn" type="button" id="refc-nao">Não é esse</button><button class="btn go" type="button" id="refc-sim">Modelar este canal</button></div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -345,7 +368,8 @@ const BIBLIOTECA=15; // a lista de canais de referência fica com a equipe e cre
 // dois caminhos de entrada: modelar o que o Sorge achou, ou criar do zero com a biblioteca
 const MODOS={
  sorge:{k:'Umbra Core · modelar um nicho do Sorge',ph:'Cole o nicho ou o link de um vídeo de referência',etapa:'Etapa 1 de 7 · do Sorge',rota:['Sorge','Umbra Core','Ficha do canal'],nota:'modela o nicho que o Sorge achou',niches:[]},
- orig:{k:'Umbra Core · ideia original com a biblioteca',ph:'Descreva sua ideia de canal',etapa:'Etapa 1 de 7 · da biblioteca',rota:['Sua ideia','Umbra Core','Ficha do canal'],nota:'cria do zero com a biblioteca da Umbra',niches:[]}
+ orig:{k:'Umbra Core · ideia original com a biblioteca',ph:'Descreva sua ideia de canal',etapa:'Etapa 1 de 7 · da biblioteca',rota:['Sua ideia','Umbra Core','Ficha do canal'],nota:'cria do zero com a biblioteca da Umbra',niches:[]},
+ modelo:{k:'Umbra Core · modelar um canal de referência',p:'Cole um canal que já dá certo. Eu tiro a fórmula dele e entrego um canal seu, com nome, símbolo e temas próprios.',ph:'Cole o link ou o @ do canal de referência',etapa:'Etapa 1 de 7 · do canal de referência',rota:['Canal de referência','Umbra Core','Ficha do canal'],nota:'modela a fórmula, não a identidade',btn:'Procurar',niches:[]}
 };
 let modo='sorge',refsSorge=[];
 // ids de vídeos do YouTube colados no texto (watch?v=, youtu.be/, shorts/)
@@ -451,6 +475,13 @@ const ETAPAS_CRIAR=[
  {pede:['configuracao'],body:()=>{const c=R.res.configuracao;return `<h2>Configurações</h2><p class="hint">Prontas para o YouTube</p>${lista([`<li class="it"><div class="row2"><b>Descrição</b><button class="btn" type="button" id="copDesc" style="min-height:32px;padding:0 10px;font-size:13px">Copiar</button></div><span style="white-space:pre-wrap">${esc(c.descricao||'')}</span></li>`])}${fold('Palavras-chave e playlists',2+(c.playlists||[]).length,lista([lt('Palavras-chave',(c.palavras_chave||[]).join(', ')),lt('País, idioma e público',`${c.pais||'BR'} · ${c.idioma||'pt-BR'} · ${c.infantil?'infantil':'não é para crianças'}`),...(c.playlists||[]).map(x=>lt('Playlist: '+x.nome,(x.temas||[]).join(' · ')))]))}`}},
  {pede:['videos'],body:()=>{const v=R.res.videos.videos||[],c=R.res.conceito||{},v1=v[0]||{};return `<h2>Fórmula</h2><p class="hint">Todo título segue o mesmo molde</p>${lista([lt(c.formula_titulo||'',`Vídeo 1: ${v1.titulo||''}`,' pick')])}${fold('Mostrar os 10 títulos',v.length,lista(v.map(x=>`<li class="it"><b>${esc(x.titulo)}</b><span>${esc(x.por_que_agora||'')}</span>${(x.conferir||[]).length?`<em>Conferir: ${esc(x.conferir.join('; '))}</em>`:''}</li>`)))}`}},
 ];
+/* "Modelar um canal": a etapa 1 lê o canal de referência (servidor) e mostra a fórmula dele antes da biblioteca */
+const prova=x=>esc(String((x&&x.valor)||''))+(x&&x.prova?' · '+esc(x.prova):'');
+function reguaModelo(){
+  const m=R.res.modelo||{},tv=m.temas_que_deram_view||[],nc=m.nao_copiar||[];
+  return `<h2>A fórmula da referência</h2><p class="hint">Medido: dá para provar nos números · Confirme: é palpite</p>${lista([lt(m.promessa||'',m.publico?'Público: '+m.publico:'',' pick')])}${fold('Mostrar a régua',5,lista([it('Fórmula de título',prova(m.formula_titulo),'med'),it('Thumbs',prova(m.thumbs),tagFonte((m.thumbs||{}).fonte)),it('Duração',prova(m.duracao),'med'),it('Frequência',prova(m.frequencia),'med'),it('Ritmo',prova(m.ritmo),tagFonte((m.ritmo||{}).fonte))]),true)}${fold('Temas que mais deram view',tv.length,lista(tv.map(x=>lt(x.tema||'',x.prova||''))))}${nc.length?fold('Fica só com a referência',nc.length,lista(nc.map(x=>lt(x,'')))):''}<h2 style="margin-top:22px">O que a biblioteca soma</h2>`;
+}
+const ETAPAS_MODELO=[{pede:['modelo','entrada','referencias'],body:()=>reguaModelo()+ETAPAS_CRIAR[0].body().replace('<h2>O que já deu certo</h2>','')},...ETAPAS_CRIAR.slice(1)];
 const reguaV=k=>{const r=R.res.regua||{},x=r[k]||{};return x};
 const ETAPAS_MEU=[
  {pede:['regua'],body:()=>`<h2>O que a Umbra leu</h2><p class="hint">Medido: dá para provar nos dados · Confirme: é palpite</p>${lista(['formula_titulo','duracao','postagem'].map(k=>{const x=reguaV(k);return it(esc({formula_titulo:'Fórmula de título',duracao:'Duração',postagem:'Postagem'}[k]),esc(String(x.valor||'')+(x.prova?' · '+x.prova:'')),tagFonte(x.fonte))}))}`},
@@ -458,14 +489,14 @@ const ETAPAS_MEU=[
  {pede:['regua'],body:()=>{const f=reguaV('formula_titulo'),t=reguaV('regra_thumb');return `<h2>Fórmula</h2><p class="hint">Dos vídeos que mais trouxeram público</p>${lista([`<li class="it pick"><b>${esc(f.valor||'')}</b><span>${esc(f.prova||'')}</span></li>`,it('Regra da thumb',esc(t.valor||''),tagFonte(t.fonte))])}`}},
  {pede:['regua'],body:()=>{const ids=(R.res.regua.videos_para_raiox||[]).filter(x=>/^[\w-]{6,20}$/.test(x));return `<h2>Edição</h2><p class="hint">O raio-X da Anima nestes vídeos vira o ritmo da régua</p><ul class="list">${ids.map((x,i)=>`<li class="it"><b>Vídeo ${i+1}</b><span><a href="https://youtu.be/${x}" target="_blank" rel="noopener" style="color:inherit">youtu.be/${x}</a></span></li>`).join('')}</ul>`}},
 ];
-const etapasReais=()=>S===S_MEU_REAL?ETAPAS_MEU:ETAPAS_CRIAR;
+const etapasReais=()=>S===S_MEU_REAL?ETAPAS_MEU:S===S_MODELO_REAL?ETAPAS_MODELO:ETAPAS_CRIAR;
 const pronta=i=>etapasReais()[i].pede.every(k=>k in R.res);
 async function gera(i,ajuste){
   if(R.gerando>=0)return;R.gerando=i;R.erro=null;pulse=1;
   try{
     for(const k of etapasReais()[i].pede){
       if(k in R.res&&!ajuste)continue;
-      if(ajuste&&k==='entrada'&&R.res.entrada)continue;
+      if(ajuste&&(k==='entrada'||k==='modelo')&&R.res[k])continue;
       R.res[k]=await pedeCore(k,ajuste);
       if(k==='nomes'){R.escolha.nome=0;R.dados.nome=nomeAtual()}
       else if(k==='simbolos'){R.escolha.simbolo=0}
@@ -488,19 +519,20 @@ function refaz(i,ajuste){
   const E=etapasReais();
   // resposta às perguntas de "Antes de seguir": entra no pedido do canal (vai para todas as etapas seguintes) e as perguntas saem da tela
   const en=R.res.entrada;
-  if(E===ETAPAS_CRIAR&&i===0&&en&&(en.duvidas||[]).length){
+  if(E!==ETAPAS_MEU&&i===0&&en&&(en.duvidas||[]).length){
     en.respostas=[...(en.respostas||[]),{perguntas:en.duvidas,resposta:ajuste}];en.duvidas=[];R.dados.entrada=en;
   }
-  for(let j=i;j<E.length;j++)E[j].pede.forEach(k=>{if(!(ajuste&&k==='entrada')){delete R.res[k];if(k!=='nomes')delete R.dados[k]}});
+  for(let j=i;j<E.length;j++)E[j].pede.forEach(k=>{if(!(ajuste&&(k==='entrada'||k==='modelo'))){delete R.res[k];if(k!=='nomes')delete R.dados[k]}});
   delete R.res.ficha;delete R.dados.ficha;
   swapPanel(pensaHTML(i,'Refazendo com o seu pedido'),1);gera(i,ajuste);navSteps();
 }
 const realDe=base=>base.map((s,i)=>({...s,body:()=>corpoReal(i)}));
 const S_REAL=realDe(S_CRIAR).map((s,i)=>({...s,...[{h:'Estudando o que já deu certo',p:'A Umbra escolhe na biblioteca os canais que mais ensinam para a sua ideia.'},{h:'O que se repete nos que explodiram',p:'O que vale para todos, aplicado ao seu canal.'},{h:'A promessa do canal',p:'Fórmula, thumb, ritmo e 30 temas, fechados antes de seguir.'},{h:'Cinco nomes com o @ livre',p:'Conferidos no YouTube agora. Escolha um.'},{h:'Símbolo, cores e fontes',p:'Tudo sai do conceito. Escolha um dos símbolos.'},{h:'Tudo pronto para o canal no YouTube',p:'Descrição, palavras-chave e playlists.'},{h:'O canal nasce com dez vídeos planejados',p:'O vídeo 1 é o tema com o fato mais forte.'}][i]}));
+const S_MODELO_REAL=S_REAL.map((s,i)=>i===0?{...s,k:'Etapa 1 de 7 · do canal de referência',h:'Lendo o canal de referência',p:'A fórmula que faz ele dar view, tirada dos títulos, durações e views. Só dados públicos.'}:s);
 const S_MEU_REAL=realDe(S_MEU).map((s,i)=>i===0?{...s,p:'Vídeos, títulos, thumbs, banner e foto. Tudo público, sem senha.'}:s);
 const miniReal=()=>{const n=S===S_MEU_REAL?null:nomeAtual();document.querySelector('.mini').innerHTML=`<b>${esc(n?n.nome:S===S_MEU_REAL?'Seu canal':'Canal novo')}</b>${S===S_MEU_REAL?'canal existente':'canal em formação'}`};
 /* ficha final: o Core junta as etapas aprovadas no formato que a Anima lê */
-function fichaReal(){const f=R.res.ficha;if(!f)return null;const n=nomeAtual()||{};return {versao:1,origem:S===S_MEU_REAL?'Umbra · canal existente':'Umbra · criar canal',...f,nome:n.nome||f.nome,arroba:n.arroba?'@'+n.arroba:f.arroba}}
+function fichaReal(){const f=R.res.ficha;if(!f)return null;const n=nomeAtual()||{};return {versao:1,origem:S===S_MEU_REAL?'Umbra · canal existente':S===S_MODELO_REAL?'Umbra · modelar canal':'Umbra · criar canal',...f,nome:n.nome||f.nome,arroba:n.arroba?'@'+n.arroba:f.arroba}}
 async function doneReal(){
   if(!R.res.ficha){
     swapPanel(pensaHTML(6,'Montando a ficha do canal'),1);
@@ -519,6 +551,8 @@ function guardaCanal(F){
     if(!R.canalId)R.canalId=(crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
     const e=R.res.entrada||{},c=R.res.conceito||{},v=(R.res.videos&&R.res.videos.videos)||[];
     const canal={id:R.canalId,criado_em:new Date().toISOString(),nome:F.nome||'',arroba:F.arroba||'',nicho:e.nicho||'',conceito:c.promessa||F.conceito||'',ficha:R.res.ficha,videos:v.map(x=>({titulo:x.titulo||'',gancho:x.gancho||''})),origem:'core'};
+    // campo opcional: o canal que foi modelado e de 3 a 5 vídeos dele, para a Anima sugerir no raio-X
+    const rf=R.dados.modelo_ref;if(rf&&rf.id)canal.referencia={canal_id:rf.id,nome:rf.nome||'',arroba:rf.arroba||'',videos:(rf.videos||[]).slice(0,5).map(x=>({id:x.id,titulo:x.titulo||''}))};
     const i=todos.findIndex(x=>x&&x.id===canal.id);
     if(i>=0){canal.criado_em=todos[i].criado_em||canal.criado_em;todos[i]=canal}else todos.push(canal);
     localStorage.setItem('umbra.canais',JSON.stringify(todos));
@@ -584,6 +618,7 @@ function pintaModo(){
   if($('ih').getAttribute('aria-label')!==H){words($('ih'),H);$('ih').setAttribute('aria-label',H)}
   I.querySelector('p').textContent=M.p||'Eu estudo os canais que já deram certo e entrego o seu pronto, do nome ao primeiro vídeo.';
   I.querySelector('.k').textContent=M.k;$('ownq').placeholder=M.ph;S=S_CRIAR;S_CRIAR[0].k=M.etapa;
+  $('ownb').textContent=M.btn||'Começar';$('ownd').hidden=modo!=='modelo';$('own').classList.toggle('dois',modo==='modelo');$('ownm').textContent='';
   $('niches').innerHTML='';
   $('rota').innerHTML=M.rota.map(x=>`<b${x==='Umbra Core'?' class="u"':''}>${x}</b>`).join('<i></i>')+`<span>${M.nota}</span>`;
   document.querySelectorAll('#modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===modo));
@@ -594,12 +629,12 @@ $('modo').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.dataset.m===modo||busy)return;
   if(b.dataset.m==='meu')return toast('Meu canal chega em breve.');
   busy=true;
-  const troca=(MODOS[b.dataset.m].h||'')!==(MODOS[modo].h||'');
+  const troca=(MODOS[b.dataset.m].h||'')!==(MODOS[modo].h||''),trocaP=troca||(MODOS[b.dataset.m].p||'')!==(MODOS[modo].p||'');
   if(troca)spans($('ih')).forEach((s,i)=>out(s,[{transform:'none'},{transform:'translateY(-112%)'}],i*25,260));
-  const vai=[I.querySelector('.k'),...(troca?[I.querySelector('p')]:[]),...I.querySelectorAll('.niche'),$('rota')];
+  const vai=[I.querySelector('.k'),...(trocaP?[I.querySelector('p')]:[]),...I.querySelectorAll('.niche'),$('rota')];
   vai.forEach((el,i)=>out(el,down(8,4),i*30,220));await wait(260);
   modo=b.dataset.m;pintaModo();
-  inn(I.querySelector('.k'),up(6,0),0,450);if(troca){spans($('ih')).forEach((s,i)=>inn(s,[{transform:'translateY(112%)'},{transform:'none'}],40+i*45,650));inn(I.querySelector('p'),up(8,4),200,550)}I.querySelectorAll('.niche').forEach((c,i)=>inn(c,up(16,6),60+i*60,600));inn($('rota'),up(6,0),260,500);
+  inn(I.querySelector('.k'),up(6,0),0,450);if(troca){spans($('ih')).forEach((s,i)=>inn(s,[{transform:'translateY(112%)'},{transform:'none'}],40+i*45,650));}if(trocaP)inn(I.querySelector('p'),up(8,4),200,550);I.querySelectorAll('.niche').forEach((c,i)=>inn(c,up(16,6),60+i*60,600));inn($('rota'),up(6,0),260,500);
   pulse=1.1;busy=false;
 });
 function revealIntro(d=0){
@@ -626,13 +661,45 @@ async function start(label,entrada){
   // sem acesso: o login da Umbra pede o Google de novo; sem chave: abre o Conectar e começa depois
   if(!acessoOk()){toast('Seu acesso venceu. Entre de novo com o Google.');setTimeout(entrarDeNovo,1400);return}
   if(!cofre.get('umbra_chave')){abreCon();pendente=[label,entrada];$('c-msg').className='msg ok';$('c-msg').textContent='Conecte o seu Claude para começar.';return}
-  busy=true;real=true;zeraR();Object.assign(R.dados,entrada||{});S=S_REAL;
+  busy=true;real=true;zeraR();Object.assign(R.dados,entrada||{});S=entrada&&entrada.caminho==='modelo'?S_MODELO_REAL:S_REAL;
   await leaveIntro();
   mode='flow';cur=0;prevCur=-1;document.querySelector('nav .lbl').textContent='Nascimento do canal';miniReal();$('panel').innerHTML='';$('sh').innerHTML='';
   document.body.classList.remove('is-intro');
   render(1);enterFlow();if(label)toast(label);busy=false;
 }
+/* "Modelar um canal": acha o canal pelo servidor (sem gastar o Claude) e pede confirmação antes de começar */
+const pareceCanal=v=>/youtube\.com|youtu\.be/i.test(v)||/^[@＠][\w.-]{3,30}$/.test(v)||/^UC[\w-]{22}$/.test(v)||/^[\w.-]{3,30}$/.test(v);
+const numBR=n=>n==null?'inscritos ocultos':new Intl.NumberFormat('pt-BR',{notation:n>=10000?'compact':'standard',maximumFractionDigits:1}).format(n);
+const urlImg=u=>/^https:\/\/[\w.-]+\.(ggpht|ytimg|googleusercontent)\.com\//.test(String(u||''))?esc(u):'';
+let refAchada=null;
+async function procuraRef(v){
+  const m=$('ownm');m.textContent='';
+  if(!acessoOk()){toast('Seu acesso venceu. Entre de novo com o Google.');setTimeout(entrarDeNovo,1400);return}
+  if(!pareceCanal(v)){m.textContent='Isso não parece um canal do YouTube. Cole o link do canal, o @ dele ou o link de um vídeo dele.';return}
+  const b=$('ownb');b.disabled=true;b.textContent='Procurando…';
+  let r,j;
+  try{r=await fetch(CORE_URL+'/referencia?c='+encodeURIComponent(v.slice(0,300)),{headers:{'x-umbra-acesso':acesso()}});j=await r.json()}
+  catch(e){j={erro:'Não consegui falar com o servidor da Umbra. Confira a internet e tente de novo.'}}
+  b.disabled=false;b.textContent='Procurar';
+  if(r&&(r.status===401||j.codigo==='acesso')){toast('Seu acesso venceu. Entre de novo com o Google.');setTimeout(entrarDeNovo,1400);return}
+  if(j.erro||!j.canal){m.textContent=j.erro||'O servidor da Umbra respondeu de um jeito estranho. Tente de novo.';return}
+  refAchada=j;abreRef(j);
+}
+function abreRef(j){
+  const c=j.canal,foto=urlImg(c.foto),top=c.top||[];
+  $('refc-c').innerHTML=`<div class="cab">${foto?`<img src="${foto}" alt="" referrerpolicy="no-referrer">`:''}<div><b>${esc(c.nome)}</b><span>${esc(c.arroba||'')}${c.arroba?' · ':''}${numBR(c.inscritos)}${c.inscritos==null?'':' inscritos'} · ${numBR(c.total_videos)} vídeos</span></div></div>${(j.avisos||[]).map(a=>`<p class="av">${esc(a)}</p>`).join('')}${top.length?`<p class="lb">Os mais vistos entre os ${c.lidos} vídeos recentes</p><ul>${top.map(x=>`<li>${urlImg(x.thumb)?`<img src="${urlImg(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span></span>'}<div>${esc(x.titulo)}<small>${numBR(x.views)} views</small></div></li>`).join('')}</ul>`:''}`;
+  $('refc').classList.add('show');setTimeout(()=>$('refc-sim').focus(),60);
+}
+const fechaRef=()=>{$('refc').classList.remove('show');$('ownq').focus()};
+$('refc-nao').addEventListener('click',()=>{refAchada=null;fechaRef()});
+$('refc').addEventListener('click',e=>{if(e.target===$('refc'))fechaRef()});
+$('refc').addEventListener('keydown',e=>{if(e.key==='Escape')fechaRef()});
+$('refc-sim').addEventListener('click',()=>{
+  const j=refAchada;if(!j)return;const c=j.canal;$('refc').classList.remove('show');
+  start('',{texto:$('ownd').value.trim().slice(0,1500),caminho:'modelo',modelo_canal:c.id,modelo_ref:{id:c.id,nome:c.nome,arroba:c.arroba,videos:(c.top||[]).slice(0,5).map(x=>({id:x.id,titulo:x.titulo}))}});
+});
 $('own').addEventListener('submit',e=>{e.preventDefault();const v=$('ownq').value.trim();
+  if(modo==='modelo'){if(!v)return toast('Cole o link ou o @ do canal de referência');if(!$('ownb').disabled)procuraRef(v);return}
   if(!v)return toast(modo==='sorge'?'Cole o nicho ou o link de um vídeo de referência':'Descreva sua ideia de canal');
   const refs=[...new Set([...(modo==='sorge'?refsSorge:[]),...idsVideo(v)])].slice(0,10);
   start('',{texto:v,caminho:modo==='sorge'?'sorge':'original',...(refs.length?{referencias:refs}:{})})});
@@ -727,7 +794,7 @@ function render(dir=1){
   target={...BASE,...s.m};pulse=1;
 }
 const podeIr=i=>!real||mode==='done'||i<=cur||[...Array(i).keys()].every(pronta);
-function go(i){if(busy||i<0||i>=S.length)return;if(!podeIr(i))return toast(R.gerando>=0?'Espere a Umbra terminar esta etapa':'Aprove as etapas na ordem');if(real&&S===S_REAL&&cur===3&&i>3&&!nomeAtual())return toast('Escolha um nome com o @ livre antes de seguir');const dir=mode==='done'?-1:(Math.sign(i-cur)||1);prevCur=mode==='done'?-1:cur;mode='flow';cur=i;render(dir)}
+function go(i){if(busy||i<0||i>=S.length)return;if(!podeIr(i))return toast(R.gerando>=0?'Espere a Umbra terminar esta etapa':'Aprove as etapas na ordem');if(real&&(S===S_REAL||S===S_MODELO_REAL)&&cur===3&&i>3&&!nomeAtual())return toast('Escolha um nome com o @ livre antes de seguir');const dir=mode==='done'?-1:(Math.sign(i-cur)||1);prevCur=mode==='done'?-1:cur;mode='flow';cur=i;render(dir)}
 function renderDone(){
   prevCur=cur;mode='done';document.body.classList.remove('sem-painel');navSteps();
   if(real){const n=nomeAtual(),meu=S===S_MEU_REAL;swapSay(meu?'Régua pronta':'POP pronto · 7 de 7 etapas aprovadas',meu?'A régua do seu canal está pronta':(n?n.nome:'O canal')+' nasceu',meu?'A Anima passa a editar cada vídeo novo com a cara do seu canal.':'Do dia 0 ao primeiro vídeo. Daqui em diante, a esteira assume.',1);doneReal();$('prev').textContent='Voltar às etapas';$('next').textContent=meu?'Ler outro canal':'Criar outro canal';target={...DONE};pulse=1.5;return}
